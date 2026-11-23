@@ -32,6 +32,11 @@ npm run dev
 - `npm test`：运行 Vitest 测试。
 - `npm run build`：生成生产构建到 `dist`。
 - `npm run check`：依次执行类型检查、测试和生产构建。
+- `npm run deploy:test`：检查并部署 `travel-web-test` Cloudflare Worker。
+
+## Cloudflare 测试环境
+
+前端使用 Worker Static Assets 托管 Vite 产物。`/api`、`/v1`、`/health` 和 `/ready` 由前端 Worker 通过 Service Binding 转发到 `travel-api-test`，浏览器始终保持同源请求。React Router 深链接由 `single-page-application` fallback 返回 `index.html`。
 
 ## 当前范围
 

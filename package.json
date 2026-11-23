@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit --pretty false -p tsconfig.app.json && tsc --noEmit --pretty false -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run test && npm run build",
+    "deploy": "npm run deploy:test",
+    "deploy:test": "npm run check && wrangler deploy --env test"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
@@ -41,7 +43,8 @@
     "jsdom": "^27.0.1",
     "typescript": "^5.9.3",
     "vite": "^7.1.12",
-    "vitest": "^4.0.7"
+    "vitest": "^4.0.7",
+    "wrangler": "^4.166.0"
   },
   "engines": {
     "node": ">=22.12"
