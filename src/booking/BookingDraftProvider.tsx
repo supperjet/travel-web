@@ -37,6 +37,7 @@ interface BookingDraftContextValue {
   items: BookingDraftItem[];
   addItem(item: BookingDraftItem): void;
   removeItem(key: string): void;
+  finishCheckout(keys: string[]): void;
   clear(): void;
 }
 
@@ -54,13 +55,24 @@ function readInitialItems(): BookingDraftItem[] {
 
 export function BookingDraftProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<BookingDraftItem[]>(readInitialItems);
-  useEffect(() => { localStorage.setItem(storageKey, JSON.stringify(items)); }, [items]);
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(items)); } catch { /* Keep the in-memory cart available. */ }
+  }, [items]);
 
   const value = useMemo<BookingDraftContextValue>(() => ({
     items,
     addItem: (item) => setItems((current) => [...current.filter((existing) => existing.key !== item.key), item]),
     removeItem: (key) => setItems((current) => current.filter((item) => item.key !== key)),
-    clear: () => setItems([]),
+    finishCheckout: (keys) => {
+      const remaining = items.filter(item => !keys.includes(item.key));
+      try { localStorage.setItem(storageKey, JSON.stringify(remaining)); } catch { /* Storage can be unavailable. */ }
+      setItems(remaining);
+    },
+    clear: () => {
+      // Checkout leaves this document as soon as the order is created.
+      try { localStorage.removeItem(storageKey); } catch { /* Storage may be unavailable. */ }
+      setItems([]);
+    },
   }), [items]);
 
   return <BookingDraftContext.Provider value={value}>{children}</BookingDraftContext.Provider>;

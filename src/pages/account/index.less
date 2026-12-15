@@ -1,0 +1,29 @@
+.account-heading h1 { margin: 0; font-family: var(--ll-font-display); font-weight: 500; letter-spacing: -.055em; line-height: .98; }
+
+.account-page { max-width: 1280px; margin: auto; padding: 90px clamp(22px, 5vw, 76px) 120px; }
+.account-heading { margin-bottom: 56px; }
+.account-heading h1 { font-size: clamp(48px, 6vw, 80px); }
+.account-heading > p:last-child { color: rgba(23,32,29,.57); }
+.account-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+.profile-card, .detail-card { min-height: 230px; background: var(--paper); border: 1px solid var(--line); padding: 28px; }
+.profile-card { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: start; }
+.profile-card h2 { margin: 7px 0; font-family: var(--ll-font-display); font-weight: 500; letter-spacing: -.03em; }
+.profile-card p { margin: 0; color: rgba(23,32,29,.58); }
+.detail-card dl { margin: 30px 0 0; }
+.detail-card dl div { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); padding: 14px 0; }
+.detail-card dt { color: rgba(23,32,29,.54); }
+.detail-card dd { margin: 0; text-align: right; word-break: break-word; }
+
+@media (max-width: 900px) {
+  .account-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .profile-card { grid-template-columns: auto 1fr; }
+  .status-pill { grid-column: 1 / -1; width: max-content; }
+}
+.account-page { max-width: 56rem; padding: 4rem 1.5rem 6rem; }
+.account-heading { margin-bottom: 2rem; }
+.account-heading h1 { font-size: clamp(2.2rem,4vw,3.4rem); }
+.account-grid { grid-template-columns: 1fr; }
+.account-grid article { background: #fff; min-height: 0; }

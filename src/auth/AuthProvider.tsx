@@ -9,6 +9,7 @@ interface AuthContextValue {
   isLoading: boolean;
   login(email: string, password: string): Promise<void>;
   register(input: RegistrationInput): Promise<void>;
+  refreshIdentity(): Promise<void>;
   logout(): Promise<void>;
 }
 
@@ -28,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider value={{
       identity: identityQuery.data ?? null,
       isLoading: identityQuery.isLoading,
+      refreshIdentity,
       login: async (email, password) => { await signIn(email, password); await refreshIdentity(); },
       register: async (input) => { await signUp(input); await refreshIdentity(); },
       logout: async () => { await signOut(); queryClient.setQueryData(identityKey, null); },

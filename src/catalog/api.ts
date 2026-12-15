@@ -33,11 +33,19 @@ export function listCompanions(filters: { language?: string; serviceArea?: strin
 }
 
 export function getCompanion(companionId: string) {
-  return apiRequest<CompanionDetail>(`/v1/companions/${companionId}`);
+  return apiRequest<CompanionDetail>(`/v1/companions/${encodeURIComponent(companionId)}`);
 }
 
 export function getCompanionAvailability(companionId: string, serviceId: string, date: string) {
   return apiRequest<CompanionAvailability>(
-    `/v1/companions/${companionId}/availability${queryString({ serviceId, date })}`,
+    `/v1/companions/${encodeURIComponent(companionId)}/availability${queryString({ serviceId, date })}`,
   );
+}
+
+export async function listAllCompanions(filters: Parameters<typeof listCompanions>[0] = {}) {
+  const first = await listCompanions(filters);
+  const pageCount = Math.ceil(first.pagination.total / Math.max(1, first.pagination.limit));
+  const remaining = await Promise.all(Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
+    listCompanions({ ...filters, page: index + 2 })));
+  return { ...first, data: [...first.data, ...remaining.flatMap(page => page.data)] };
 }

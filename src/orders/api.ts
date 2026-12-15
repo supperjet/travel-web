@@ -15,9 +15,15 @@ export function listOrders(page = 1, limit = 20) {
 }
 
 export function getOrder(orderId: string) {
-  return apiRequest<{ order: Order }>(`/v1/orders/${orderId}`);
+  return apiRequest<{ order: Order }>(`/v1/orders/${encodeURIComponent(orderId)}`);
 }
 
+export function applyRefund(itemId:string,key:string,reason:string) {
+  return apiRequest(`/v1/order-items/${itemId}/refunds`,{method:"POST",headers:{"Idempotency-Key":key},body:JSON.stringify({reason})});
+}
+export function withdrawRefund(id:string) {
+  return apiRequest(`/v1/refunds/${id}/withdraw`,{method:"POST"});
+}
 export function cancelOrder(orderId: string) {
-  return apiRequest<{ order: Order }>(`/v1/orders/${orderId}/cancel`, { method: "POST" });
+  return apiRequest<{ order: Order }>(`/v1/orders/${encodeURIComponent(orderId)}/cancel`, { method: "POST" });
 }

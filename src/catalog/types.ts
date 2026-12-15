@@ -66,22 +66,24 @@ export interface CompanionProfile {
   slug: string;
   portraitUrl: string;
   galleryUrls: string[];
+  galleryMedia?: Array<{type: "IMAGE" | "VIDEO"; url: string}>;
   tagline: string;
   introduction: string;
   city: string;
   serviceArea: string;
   languages: string[];
   ratings: CompanionSummary["ratings"];
-  ageRange: string;
-  heightCm: number;
-  weightKg: number;
-  hair: string;
-  eyes: string;
-  figure: string;
-  cuisines: string[];
-  drinks: string[];
-  wellness: string;
-  travelPreferences: string;
+  sections?: Record<string, Record<string, string | number | string[]>>;
+  ageRange?: string;
+  heightCm?: number;
+  weightKg?: number;
+  hair?: string;
+  eyes?: string;
+  figure?: string;
+  cuisines?: string[];
+  drinks?: string[];
+  wellness?: string;
+  travelPreferences?: string;
 }
 
 export interface CompanionDetail {
@@ -101,6 +103,7 @@ export interface CompanionAvailability {
   serviceDate: string;
   timezone: string;
   currency: string;
+  busyDates?: string[];
   slots: Array<{
     id: string;
     startsAt: string;
@@ -108,5 +111,6 @@ export interface CompanionAvailability {
     rateBand: "STANDARD" | "EVENING" | "LATE_NIGHT";
     rateMultiplierBps: number;
     hourlyPriceAmount: string;
+    status: "AVAILABLE" | "OCCUPIED";
   }>;
 }

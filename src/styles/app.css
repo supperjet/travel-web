@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "./tokens.css";
-@import "../styles.css" layer(components);
 @import "./system.css";
 
 @theme inline {
@@ -17,4 +16,24 @@
   --color-brand-deep: var(--ll-brand-deep);
   --color-danger: var(--ll-danger);
   --color-border: var(--ll-border);
+}
+
+@source "../pages";
+@source "../components";
+@theme inline {
+  --font-ui: var(--ll-font-body);
+  --font-script: var(--ll-font-script);
+  --color-ink: #151414;
+  --color-paper: #f6f6f2;
+  --color-paper-warm: #faf6ee;
+  --color-bronze: #94643e;
+  --color-bronze-soft: #c89a73;
+  --color-bronze-dark: #7a4f2e;
+  --color-line: #e8e3d8;
+  --container-8xl: 88rem;
+}
+@theme inline {
+  --color-ink-soft: #1a1b1e;
+  --tracking-eyebrow: .22em;
+  --tracking-nav: .16em;
 }

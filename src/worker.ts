@@ -1,3 +1,5 @@
+import { pageDocument } from "./routing/routes";
+
 export interface FetchBinding {
   fetch(request: Request): Promise<Response>;
 }
@@ -14,9 +16,14 @@ export function isApiPath(pathname: string): boolean {
 }
 
 export async function handleRequest(request: Request, env: WorkerEnv): Promise<Response> {
-  return isApiPath(new URL(request.url).pathname)
-    ? env.API.fetch(request)
-    : env.ASSETS.fetch(request);
+  const url = new URL(request.url);
+  if (isApiPath(url.pathname)) return env.API.fetch(request);
+
+  const document = pageDocument(url.pathname);
+  if (!document) return env.ASSETS.fetch(request);
+
+  url.pathname = document;
+  return env.ASSETS.fetch(new Request(url, request));
 }
 
 export default {

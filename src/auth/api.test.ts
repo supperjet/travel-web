@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getIdentity, signIn, signOut } from "./api";
+import { beginGoogleAuth, getIdentity, signIn, signOut } from "./api";
 
 describe("authentication API", () => {
   it("treats a 401 identity response as signed out", async () => {
@@ -28,4 +28,22 @@ describe("authentication API", () => {
     }));
   });
 
+});
+
+describe("Google authorization", () => {
+  it("returns the Google authorization URL and preserves the return destination", async () => {
+    const url = "https://accounts.google.com/o/oauth2/v2/auth?state=example";
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ url }));
+    await expect(beginGoogleAuth("/trip")).resolves.toBe(url);
+    const [endpoint, init] = fetchMock.mock.calls[0]!;
+    expect(endpoint).toBe("/api/auth/sign-in/social");
+    expect(JSON.parse(String(init?.body))).toMatchObject({ provider: "google", callbackURL: location.origin + "/trip" });
+  });
+
+  it("uses the signed-in account linking endpoint and rejects unexpected authorization hosts", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ url: "https://example.org/" }));
+    await expect(beginGoogleAuth("/account", true)).rejects.toThrow("Invalid Google authorization URL");
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/link-social", expect.anything());
+    await expect(beginGoogleAuth("https://example.org/")).rejects.toThrow("Invalid callback origin");
+  });
 });

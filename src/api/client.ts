@@ -1,4 +1,5 @@
 export interface ApiErrorBody {
+  code?: string;
   error?: { code?: string; message?: string; requestId?: string };
   message?: string;
 }
@@ -46,7 +47,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       const errorBody = body as ApiErrorBody | undefined;
       throw new ApiError(
         response.status,
-        errorBody?.error?.code ?? "REQUEST_FAILED",
+        errorBody?.error?.code ?? errorBody?.code ?? "REQUEST_FAILED",
         errorBody?.error?.message ?? errorBody?.message ?? "请求失败，请稍后重试",
         errorBody?.error?.requestId,
       );

@@ -1,0 +1,28 @@
+.lv-shell .auth-layout { min-height: calc(100vh - var(--header-height)); background: #151414; color: #f6f6f2; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,46rem); align-items: center; gap: 3.5rem; padding: 4rem max(2.5rem,calc((100vw - 80rem)/2)); }
+.auth-aside .eyebrow { color: #f6f6f299; }
+.auth-aside::before { content: ''; display: block; width: 3rem; height: 1px; background: var(--ll-primary); margin-bottom: 1.5rem; }
+.auth-aside h1 { font: 400 clamp(2.6rem,4vw,3.2rem)/1.08 var(--ll-font-display); }
+.auth-aside em { font-family: var(--ll-font-script); color: var(--ll-bronze-soft); }
+.auth-aside > p:last-child { margin-top: 1.25rem; max-width: 28rem; color: #f6f6f299; }
+.auth-panel { position: relative; border-left: 1px solid #ffffff1a; padding-left: 3.5rem; }
+.auth-panel::before { content: ''; position: absolute; top: 0; left: -3px; width: 5px; height: 2.5rem; background: var(--ll-primary); }
+.auth-form-wrap h2, .form-intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.auth-form { display: grid; gap: 1.75rem; }
+.auth-form label { display: grid; gap: .5rem; font: 500 .7rem var(--ll-font-body); letter-spacing: .14em; text-transform: uppercase; color: #f6f6f2b3; }
+.auth-form input:not([type=checkbox]), .auth-form select { width: 100%; min-height: 42px; color-scheme: dark; background: transparent; border: 0; border-bottom: 1px solid #ffffff40; color: #f6f6f2; border-radius: 0; }
+.auth-form select option { background: #151414; }
+.auth-form input:focus, .auth-form select:focus { border-color: var(--ll-bronze-soft); }
+.auth-form small, .form-switch { font-size: .82rem; color: #f6f6f299; letter-spacing: normal; text-transform: none; }
+.auth-form button[type=submit] { background: var(--ll-primary); color: white; border-radius: 0; text-transform: uppercase; letter-spacing: .16em; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.form-switch { text-align: center; margin-top: 1.5rem; }
+.form-switch a { color: var(--ll-bronze-soft); }
+@media (max-width: 1023px) { .lv-shell .auth-layout { grid-template-columns: minmax(0,1fr); align-content: center; gap: 2.5rem; padding: 3rem 1.5rem; } .auth-panel { border: 0; padding: 0; } .auth-panel::before { display: none; } }
+@media (max-width: 639px) { .field-row { grid-template-columns: 1fr; } }
+.lv-shell .auth-form :is(input:not([type=checkbox]),select):focus { outline: none; box-shadow: none; border-bottom: 1px solid var(--ll-bronze-soft); }
+.auth-form input:not([type=checkbox]), .auth-form select { padding-inline: 0; }
+.password-control { position: relative; }
+.auth-form .password-control input { padding-right: 3rem; }
+.password-control button { position: absolute; inset: 0 0 0 auto; width: 44px; display: grid; place-items: center; cursor: pointer; }
+.auth-form .check-label { text-transform: none; letter-spacing: normal; line-height: 1.6; font-size: .85rem; }
+.lv-shell .auth-form select { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%23c89a73' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .5rem center; padding-right: 2rem; }

@@ -1,24 +1,31 @@
+import "./AppShell.less";
+import { LanguageSelect } from "./LanguageSelect";
+import { SiteFooter } from "./SiteFooter";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ClipboardList, Compass, Hotel, LogOut, MapPinned, Menu, Route, UserRound, UsersRound, X } from "lucide-react";
-import { Suspense, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Menu, ShoppingBag, X } from "lucide-react";
+import { Suspense, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
 
 import { useAuth } from "../auth/AuthProvider";
 import { useBookingDraft } from "../booking/BookingDraftProvider";
-import { LoadingState } from "./AsyncState";
-import { Button, buttonVariants } from "./ui/Button";
+import { useLanguage } from "../i18n/LanguageProvider";
+import { useEntrance } from "../motion/useEntrance";
+import { Link, NavLink } from "../routing/navigation";
+import { NavigationProgress, PageLoading } from "./PageLoading";
 
 const primaryLinks = [
-  { to: "/", label: "探索", icon: Compass, end: true },
-  { to: "/hotels", label: "酒店", icon: Hotel, end: false },
-  { to: "/companions", label: "地陪", icon: UsersRound, end: false },
+  { to: "/companions", label: "nav.host" },
+  { to: "/hotels", label: "nav.hotel" },
+  { to: "/concierge", label: "nav.concierge" },
 ] as const;
 
 export function AppShell() {
+  const { pathname } = useLocation();
+  const isAuthPage = /^\/(login|register)(\.html)?\/?$/.test(pathname);
   const { identity, logout } = useAuth();
   const { items } = useBookingDraft();
-  const navigate = useNavigate();
+  const { t } = useLanguage();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
 
@@ -27,74 +34,175 @@ export function AppShell() {
     setLogoutFailed(false);
     try {
       await logout();
-      navigate("/");
+      window.location.assign("/");
     } catch {
       setLogoutFailed(true);
       setIsLoggingOut(false);
     }
   };
 
+  const sessionLinks = identity ? (
+    <>
+      <Link to="/orders">{t("nav.myService")}</Link>
+      <Link to="/account">{t("nav.account")}</Link>
+      <button type="button" disabled={isLoggingOut} onClick={handleLogout}>
+        {t(isLoggingOut ? "nav.signingOut" : "nav.signOut")}
+      </button>
+      {logoutFailed && <span role="alert">{t("errors.signOutFailed")}</span>}
+    </>
+  ) : (
+    <>
+      <Link to="/login">{t("nav.signIn")}</Link>
+      <Link className="nav-join" to="/register">
+        {t("nav.joinUs")}
+      </Link>
+    </>
+  );
+
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <Link className="brand" to="/" aria-label="LocalLoop 首页">
-          <span className="brand-mark" aria-hidden="true">L</span>
-          <span>LocalLoop</span>
-        </Link>
-        <nav className="main-nav" aria-label="主导航">
-          {primaryLinks.map(({ to, label, end }) => <NavLink key={to} to={to} end={end}>{label}</NavLink>)}
-          {identity && <NavLink to="/orders">订单</NavLink>}
-          {identity && <NavLink to="/account">我的账户</NavLink>}
-        </nav>
-        <div className="header-actions">
-          <Link className="trip-link" to="/trip"><Route size={17} aria-hidden="true" />行程 <span>{items.length}</span></Link>
-          <div className="desktop-auth-actions">
-          {identity ? (
-            <>
-              <span className="welcome-name">Hi, {identity.user.profile.firstName}</span>
-              {logoutFailed && <span className="header-auth-error" role="alert">退出失败，请重试</span>}
-              <Button variant="outline" size="small" type="button" disabled={isLoggingOut} onClick={handleLogout}>
-                {isLoggingOut ? "正在退出…" : "退出"}
-              </Button>
-            </>
+    <div className="app-shell lv-shell">
+      <a className="skip-link" href="#main-content">
+        {t("nav.skipToContent")}
+      </a>
+      <header className="site-header lv-header">
+        <div className="site-wrap lv-header-inner">
+          <Link className="lv-brand" to="/" aria-label={t("brand.home")}>
+            <span>{t("brand.name")}</span>
+            <em>{t("brand.tagline")}</em>
+          </Link>
+          {isAuthPage ? (
+            <div className="auth-header-actions">
+              <LanguageSelect />
+              <Link to="/">← {t("nav.backHome")}</Link>
+            </div>
           ) : (
             <>
-              <Link className="text-link" to="/login">登录</Link>
-              <Link className={buttonVariants({ variant: "dark", size: "small" })} to="/register">创建账户</Link>
+              <nav className="lv-nav" aria-label={t("nav.mainNavigation")}>
+                {primaryLinks.map(({ to, label }) => (
+                  <NavLink key={to} to={to}>
+                    {t(label)}
+                  </NavLink>
+                ))}
+              </nav>
+              <div className="lv-actions">
+                <Link
+                  className="lv-cart"
+                  to="/trip"
+                  aria-label={t("nav.cartItemCount", { count: items.length })}
+                >
+                  <ShoppingBag size={19} aria-hidden="true" />
+                  {items.length > 0 && (
+                    <span aria-hidden="true">{items.length}</span>
+                  )}
+                </Link>
+                <div className="lv-session">
+                  {identity ? (
+                    <>
+                      <Link className="nav-service" to="/orders">
+                        {t("nav.myService")}
+                      </Link>
+                      <details
+                        className="lv-account-menu"
+                        onBlur={(event) => {
+                          if (
+                            !event.currentTarget.contains(event.relatedTarget)
+                          )
+                            event.currentTarget.open = false;
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") {
+                            event.currentTarget.open = false;
+                            event.currentTarget
+                              .querySelector("summary")
+                              ?.focus();
+                          }
+                        }}
+                      >
+                        <summary>
+                          <span className="lv-account-avatar">
+                            {identity.user.profile.firstName.slice(0, 1)}
+                            {identity.user.profile.lastName.slice(0, 1)}
+                          </span>
+                          {identity.user.profile.lastName}
+                        </summary>
+                        <div className="lv-account-panel">
+                          <small>{identity.user.email}</small>
+                          {sessionLinks}
+                        </div>
+                      </details>
+                    </>
+                  ) : (
+                    sessionLinks
+                  )}
+                </div>
+                <Dialog.Root>
+                  <Dialog.Trigger
+                    className="lv-menu-trigger"
+                    aria-label={t("nav.openMenu")}
+                  >
+                    <Menu size={24} />
+                  </Dialog.Trigger>
+                  <Dialog.Portal>
+                    <Dialog.Overlay className="lv-menu-overlay" />
+                    <MobileMenu>{sessionLinks}</MobileMenu>
+                  </Dialog.Portal>
+                </Dialog.Root>
+              </div>
             </>
           )}
-          </div>
-          <Dialog.Root>
-            <Dialog.Trigger asChild>
-              <Button className="mobile-menu-trigger" variant="quiet" size="icon" aria-label="打开导航"><Menu size={21} /></Button>
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="mobile-nav-overlay" />
-              <Dialog.Content className="mobile-nav-content" aria-describedby={undefined}>
-                <div className="mobile-nav-head">
-                  <Dialog.Title className="brand"><span className="brand-mark" aria-hidden="true">L</span><span>LocalLoop</span></Dialog.Title>
-                  <Dialog.Close asChild><Button variant="quiet" size="icon" aria-label="关闭导航"><X size={21} /></Button></Dialog.Close>
-                </div>
-                <nav className="mobile-nav-links" aria-label="移动导航">
-                  {primaryLinks.map(({ to, label, icon: Icon, end }) => <Dialog.Close asChild key={to}><NavLink className="mobile-nav-link" to={to} end={end}><Icon size={20} />{label}</NavLink></Dialog.Close>)}
-                  <Dialog.Close asChild><NavLink className="mobile-nav-link" to="/trip"><MapPinned size={20} />我的行程</NavLink></Dialog.Close>
-                  {identity && <Dialog.Close asChild><NavLink className="mobile-nav-link" to="/orders"><ClipboardList size={20} />我的订单</NavLink></Dialog.Close>}
-                  {identity && <Dialog.Close asChild><NavLink className="mobile-nav-link" to="/account"><UserRound size={20} />我的账户</NavLink></Dialog.Close>}
-                </nav>
-                <div className="mobile-nav-account">
-                  {identity ? <><div className="mobile-nav-user"><strong>{identity.user.name}</strong><span>{identity.user.email}</span></div><Button variant="outline" block disabled={isLoggingOut} onClick={handleLogout}><LogOut size={17} />{isLoggingOut ? "正在退出…" : "退出登录"}</Button></> : <><Dialog.Close asChild><Link className={buttonVariants({ variant: "dark", block: true })} to="/login">登录</Link></Dialog.Close><Dialog.Close asChild><Link className={buttonVariants({ variant: "outline", block: true })} to="/register">创建账户</Link></Dialog.Close></>}
-                </div>
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>
         </div>
       </header>
-      <main><Suspense fallback={<LoadingState>正在打开页面…</LoadingState>}><Outlet /></Suspense></main>
-      <footer className="site-footer">
-        <span>LocalLoop</span>
-        <span>Travel deeper. Arrive local.</span>
-      </footer>
+      <NavigationProgress />
+      <main id="main-content" tabIndex={-1}>
+        <Suspense
+          fallback={<PageLoading />}
+        >
+          <Outlet />
+        </Suspense>
+      </main>
+      <SiteFooter
+        member={Boolean(identity)}
+        onLogout={handleLogout}
+        loggingOut={isLoggingOut}
+        logoutFailed={logoutFailed}
+      />
       <Toaster richColors position="top-center" />
     </div>
+  );
+}
+
+function MobileMenu({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
+  const panel = useRef<HTMLDivElement>(null);
+  useEntrance(panel, "[data-menu-content]", "x");
+  return (
+    <Dialog.Content
+      ref={panel}
+      className="lv-menu"
+      aria-describedby={undefined}
+    >
+      <div className="site-wrap lv-menu-head">
+        <Dialog.Title className="lv-brand">{t("brand.name")}</Dialog.Title>
+        <Dialog.Close aria-label={t("nav.closeMenu")}>
+          <X size={25} />
+        </Dialog.Close>
+      </div>
+      <div className="site-wrap" data-menu-content>
+        <nav className="lv-menu-links" aria-label={t("nav.mainNavigation")}>
+          {primaryLinks.map(({ to, label }) => (
+            <Dialog.Close asChild key={to}>
+              <NavLink to={to}>{t(label)}</NavLink>
+            </Dialog.Close>
+          ))}
+          <Dialog.Close asChild>
+            <NavLink to="/trip">{t("nav.cart")}</NavLink>
+          </Dialog.Close>
+        </nav>
+        <div className="lv-menu-account">
+          {children}
+          <LanguageSelect />
+        </div>
+      </div>
+    </Dialog.Content>
   );
 }

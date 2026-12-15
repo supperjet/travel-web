@@ -1,5 +1,5 @@
-export function formatMoney(amount: string, currency: string): string {
-  const formatter = new Intl.NumberFormat("zh-CN", { style: "currency", currency });
+export function formatMoney(amount: string, currency: string, locale = "en"): string {
+  const formatter = new Intl.NumberFormat(locale, { style: "currency", currency });
   const fractionDigits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
   return formatter.format(Number(amount) / 10 ** fractionDigits);
 }
@@ -13,7 +13,7 @@ export function isoDateAfter(days: number): string {
   return `${year}-${month}-${day}`;
 }
 
-export function formatHour(value: string, timezone: string): string {
-  return new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: timezone })
+export function formatHour(value: string, timezone: string, locale = "en"): string {
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: timezone })
     .format(new Date(value));
 }

@@ -1,0 +1,541 @@
+.home-design {
+  .paper-grain {
+    background-color: #f6f6f2;
+    background-image:
+      radial-gradient(rgba(21, 20, 20, 0.025) 1px, transparent 1px),
+      radial-gradient(rgba(21, 20, 20, 0.02) 1px, transparent 1px);
+    background-size:
+      32px 32px,
+      64px 64px;
+    background-position:
+      0 0,
+      16px 16px;
+  }
+  .num-display {
+    font-family: "Playfair Display Variable", serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .link-arrow {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: #94643e;
+    font-family: "Jost Variable", sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+  }
+  .link-arrow .a {
+    transition: transform 0.25s ease;
+    display: inline-block;
+  }
+  .link-arrow:hover .a {
+    transform: translateX(6px);
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.6rem;
+    background: #94643e;
+    color: #fff;
+    font-family: "Jost Variable", sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    border: 1px solid #94643e;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover {
+    background: #7a4f2e;
+    border-color: #7a4f2e;
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.6rem;
+    background: transparent;
+    color: #fff;
+    font-family: "Jost Variable", sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover {
+    background: #fff;
+    color: #151414;
+  }
+  .btn-outline-ink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.4rem;
+    background: transparent;
+    color: #151414;
+    font-family: "Jost Variable", sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.74rem;
+    border: 1px solid #151414;
+    transition: all 0.2s;
+  }
+  .btn-outline-ink:hover {
+    background: #151414;
+    color: #fff;
+  }
+  .hotel-img-collage {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px;
+    overflow: hidden;
+    aspect-ratio: 2/1;
+  }
+  .hotel-img-collage img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center center;
+  }
+  .hotel-img-collage .collage-main {
+    grid-row: 1 / 3;
+    grid-column: 1 / 2;
+  }
+  .img-zoom:hover .hotel-img-collage img {
+    transform: none;
+  }
+  .price-label {
+    font-family: "Jost Variable", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(21, 20, 20, 0.55);
+  }
+  .price-strike {
+    font-family: "Jost Variable", sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: rgba(21, 20, 20, 0.42);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+  .save-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.15rem 0.55rem;
+    background: #94643e;
+    color: #f6f6f2;
+    font-family: "Jost Variable", sans-serif;
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+  .price-num {
+    font-family: "Jost Variable", sans-serif;
+  }
+  .sep {
+    display: inline-block;
+    margin: 0 0.55em;
+    opacity: 0.35;
+  }
+  .index-host-name {
+    position: relative;
+    display: block;
+    width: fit-content;
+    font-family: "Playfair Display Variable", serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.65rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    background-image:
+      linear-gradient(#94643e, #94643e), linear-gradient(#151414, #151414);
+    background-repeat: no-repeat;
+    background-size:
+      0% 100%,
+      100% 100%;
+    background-position:
+      0 0,
+      0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transition: background-size 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .group:hover .index-host-name {
+    background-size:
+      100% 100%,
+      100% 100%;
+  }
+  .index-host-name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.12rem;
+    width: 100%;
+    height: 1px;
+    background: #94643e;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .group:hover .index-host-name::after {
+    transform: scaleX(1);
+  }
+  .host-scores {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.32rem 0.75rem;
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    font-family: "Jost Variable", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    color: #94643e;
+  }
+  .host-scores .sep {
+    margin: 0;
+    opacity: 1;
+    color: rgba(148, 100, 62, 0.5);
+    font-weight: 300;
+    transform: scaleY(0.85);
+  }
+  .display-lg {
+    font-family: "Playfair Display Variable", serif;
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.005em;
+  }
+  .body-serif {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 400;
+    line-height: 1.6;
+    font-size: 1.15rem;
+    color: #2a2a2a;
+  }
+  .img-zoom {
+    overflow: hidden;
+  }
+  .img-zoom img {
+    transition: transform 0.8s ease;
+  }
+  .img-zoom:hover img {
+    transform: scale(1.04);
+  }
+  .tone-warm {
+    filter: brightness(0.92) saturate(0.95) sepia(0.06);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(21, 20, 20, 0.55) 0%,
+      rgba(21, 20, 20, 0.15) 28%,
+      rgba(21, 20, 20, 0.05) 55%,
+      rgba(21, 20, 20, 0.55) 100%
+    );
+  }
+  .hero-text-scrim {
+    background: radial-gradient(
+      ellipse 78% 88% at 20% 80%,
+      rgba(21, 20, 20, 0.94) 0%,
+      rgba(21, 20, 20, 0.6) 38%,
+      rgba(21, 20, 20, 0) 72%
+    );
+  }
+  .hero-text-scrim-mobile {
+    background: linear-gradient(
+      180deg,
+      rgba(21, 20, 20, 0.2) 0%,
+      rgba(21, 20, 20, 0.55) 40%,
+      rgba(21, 20, 20, 0.85) 100%
+    );
+  }
+  .hero-mist {
+    position: absolute;
+    left: 0;
+    right: -1600px;
+    bottom: 0;
+    height: 260px;
+    background-image: url(/images/hero-mist.webp);
+    background-size: 1600px 260px;
+    background-repeat: repeat-x;
+    pointer-events: none;
+    will-change: transform;
+    animation:
+      driftMist 80s linear infinite,
+      mistBreathe 22s ease-in-out infinite;
+  }
+  @media (max-width: 767px) {
+    .hero-mist {
+      height: 190px;
+      background-size: 1600px 190px;
+    }
+  }
+  @keyframes driftMist {
+    from {
+      transform: translate3d(-1600px, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes mistBreathe {
+    0%,
+    100% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .hero-beacon-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-beacon-dot {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #fff0ec 0%,
+      #ff6a55 30%,
+      #e02018 68%,
+      rgba(224, 32, 24, 0) 100%
+    );
+    box-shadow: 0 0 8px 2px rgba(255, 70, 55, 0.35);
+    animation: beaconPulse 2.2s cubic-bezier(0.3, 0.9, 0.4, 1) infinite;
+  }
+  .hero-beacon-dot::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 105, 85, 0.55) 0%,
+      rgba(255, 60, 45, 0.16) 46%,
+      rgba(255, 50, 40, 0) 72%
+    );
+    animation: beaconGlow 2.2s cubic-bezier(0.2, 0.85, 0.3, 1) infinite;
+  }
+  @keyframes beaconPulse {
+    0% {
+      opacity: 0.14;
+    }
+    5% {
+      opacity: 1;
+    }
+    11% {
+      opacity: 0.3;
+    }
+    17% {
+      opacity: 0.92;
+    }
+    26% {
+      opacity: 0.14;
+    }
+    100% {
+      opacity: 0.14;
+    }
+  }
+  @keyframes beaconGlow {
+    0% {
+      opacity: 0;
+      transform: scale(0.45);
+    }
+    5% {
+      opacity: 0.85;
+      transform: scale(1.05);
+    }
+    12% {
+      opacity: 0.18;
+      transform: scale(1.35);
+    }
+    18% {
+      opacity: 0.55;
+      transform: scale(1.5);
+    }
+    32% {
+      opacity: 0;
+      transform: scale(2);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.45);
+    }
+  }
+  .scroll-cue {
+    transition: opacity 0.5s ease;
+  }
+  .scroll-cue.is-hidden {
+    opacity: 0;
+  }
+  .scroll-track {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 44px;
+    background: rgba(246, 246, 242, 0.25);
+    overflow: hidden;
+  }
+  .scroll-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 16px;
+    background: linear-gradient(
+      to bottom,
+      rgba(246, 246, 242, 0),
+      rgba(246, 246, 242, 0.95)
+    );
+    animation: scrollSlide 2.2s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+  }
+  @keyframes scrollSlide {
+    0% {
+      transform: translateY(-18px);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(46px);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-mist,
+    .hero-beacon-dot,
+    .hero-beacon-dot::after,
+    .scroll-dot {
+      animation: none;
+    }
+  }
+  .price-from {
+    font-family: "Jost Variable", sans-serif;
+  }
+  .cur {
+    display: inline-block;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin-right: 0.06em;
+    vertical-align: middle;
+    position: relative;
+    top: -0.04em;
+  }
+  .home-hotels-preview {
+    position: relative;
+  }
+  .home-hotels-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgba(246, 246, 242, 0.86);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+  }
+  .home-hotels-veil-card {
+    max-width: 470px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e8e3d8;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(21, 20, 20, 0.14);
+    padding: 2.2rem 1.8rem;
+  }
+  .home-hotels-veil-card .eyebrow {
+    color: #94643e;
+  }
+  .home-hotels-veil-card h3 {
+    font-family: "Playfair Display Variable", serif;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.15;
+    color: #151414;
+    margin: 0.8rem 0 1rem;
+  }
+  .home-hotels-veil-card p {
+    font-family: "Jost Variable", sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: rgba(21, 20, 20, 0.68);
+  }
+  .home-hotels-veil-link {
+    display: inline-block;
+    margin-top: 1.3rem;
+    font-family: "Jost Variable", sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #94643e;
+    border-bottom: 1px solid rgba(148, 100, 62, 0.45);
+    padding-bottom: 0.25rem;
+  }
+  .home-hotels-veil-link:hover {
+    color: #7a4f2e;
+    border-color: #7a4f2e;
+  }
+  @media (max-width: 767px) {
+    .home-hotels-veil {
+      padding: 2rem 1rem;
+    }
+  }
+}
+.home-design[data-session="guest"] .auth-only,
+.home-design[data-session="member"] .guest-only {
+  display: none;
+}
+.home-design .hero-beacon-dot {
+  left: calc(50% - max(43.125vw, 77.31vh));
+  top: calc(50% - max(18.72vw, 33.57vh));
+}
+
+.home-design .scroll-cue.is-hidden {
+  opacity: 0;
+}
+.home-design .is-paused :is(.hero-mist, .hero-beacon-dot, .scroll-dot),
+.home-design .is-paused .hero-beacon-dot::after {
+  animation-play-state: paused;
+}

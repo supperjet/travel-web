@@ -1,8 +1,9 @@
-export type OrderStatus = "PENDING_PAYMENT" | "PAID_PENDING_CONFIRMATION" | "CONFIRMED" |
-  "REFUND_PENDING" | "REFUNDED" | "COMPLETED" | "CANCELLED" | "DISPUTED";
+export type OrderStatus = "PAID" | "PENDING_PAYMENT" | "PAID_PENDING_CONFIRMATION" | "CONFIRMED" |
+  "REFUND_PENDING" | "REFUNDED" | "CLOSED" | "COMPLETED" | "CANCELLED" | "DISPUTED";
 
 export interface OrderItem {
   id: string;
+  status?:string|null; refundPercent?:number|null;
   type: "HOTEL" | "COMPANION";
   title: string;
   billingQuantity: number;
@@ -24,11 +25,13 @@ export interface Order {
   serviceFeeAmount: string;
   totalAmount: string;
   paymentDueAt: string;
+  companionServices?: Array<{orderItemId:string; reservationStatus:string; progress:"NOT_STARTED"|"DEPARTED"|"IN_PROGRESS"|"ENDED"}>;
+  refunds?: Array<{id?:string;orderItemId: string | null; amount: string; status: string}>;
   items: OrderItem[];
   payment: {
     id: string;
     paymentNo: string;
-    status: "UNPAID" | "PROCESSING" | "AUTHORIZED" | "CAPTURED" | "VOIDED" | "FAILED" | "REFUNDED" | "DISPUTED";
+    status: "PENDING"|"SUCCESS"|"CLOSED"|"UNPAID" | "PROCESSING" | "AUTHORIZED" | "CAPTURED" | "VOIDED" | "FAILED" | "REFUNDED" | "DISPUTED";
     provider: string;
     amountDue: string;
     currency: string;

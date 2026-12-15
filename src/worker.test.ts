@@ -20,11 +20,24 @@ describe("Cloudflare web worker", () => {
 
   it("serves application assets for non-API routes", async () => {
     const { env, api, assets } = createEnv();
-    const request = new Request("https://travel-web.test/hotels/example");
+    const request = new Request("https://travel-web.test/images/shanghai-hero.webp");
 
     await handleRequest(request, env);
     expect(assets).toHaveBeenCalledWith(request);
     expect(api).not.toHaveBeenCalled();
     expect(isApiPath("/apiary")).toBe(false);
+  });
+
+  it.each([
+    ["/", "/index.html"],
+    ["/companions?language=en", "/companions.html?language=en"],
+    ["/companions/mei-lin", "/companion.html"],
+    ["/orders/order-1", "/order.html"],
+    ["/hotels/example", "/hotels.html"],
+  ])("serves a page document for %s", async (path, document) => {
+    const { env, api, assets } = createEnv();
+    await handleRequest(new Request(`https://travel-web.test${path}`), env);
+    expect(assets).toHaveBeenCalledWith(expect.objectContaining({ url: `https://travel-web.test${document}` }));
+    expect(api).not.toHaveBeenCalled();
   });
 });

@@ -27,7 +27,7 @@ export interface RegistrationInput {
   password: string;
   firstName: string;
   lastName: string;
-  imApp: ImApp;
+  imApp: Exclude<ImApp, "EMAIL">;
   imId: string;
   referralSource?: "SEARCH_ENGINE" | "INSTAGRAM" | "FRIEND_OR_COLLEAGUE" | "HOTEL_CONCIERGE" | "PRESS" | "OTHER";
   communicationsConsent: true;

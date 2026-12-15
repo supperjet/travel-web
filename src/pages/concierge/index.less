@@ -1,0 +1,19 @@
+.concierge-design {
+    .display-lg { font-family: 'Playfair Display Variable', serif; font-weight: 500; line-height: 1.02; }
+
+    .link-arrow { display: inline-flex; align-items: baseline; gap: 0.5rem; color: #94643e; font-family: 'Jost Variable', sans-serif; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; }
+    .link-arrow .a { transition: transform .25s ease; display: inline-block; }
+    .link-arrow:hover .a { transform: translateX(6px); }
+
+    .hero-text-scrim { background: radial-gradient(ellipse 70% 80% at 20% 80%, rgba(21,20,20,0.85) 0%, rgba(21,20,20,0.55) 35%, rgba(21,20,20,0) 70%); }
+    .hero-text-scrim-mobile { background: linear-gradient(180deg, rgba(21,20,20,0.2) 0%, rgba(21,20,20,0.55) 40%, rgba(21,20,20,0.85) 100%); }
+    .role-col { padding: 1.5rem 1.5rem 1.5rem 0; }
+    .role-col + .role-col { border-left: 1px solid #ded7c8; padding-left: 1.5rem; padding-right: 0; }
+    @media (max-width: 640px) { .role-col + .role-col { border-left: 0; border-top: 1px solid #e8e3d8; padding-left: 0; padding-top: 1.5rem; } }
+    .role-yes { color: #94643e; }
+    .role-no  { color: #8a8a86; }
+    .stage-row { display: grid; grid-template-columns: 110px 1fr; gap: 1.5rem 2.5rem; padding: 2.2rem 0; border-top: 1px solid #ded7c8; }
+    .stage-row:first-child { border-top: 0; }
+    @media (max-width: 640px) { .stage-row { grid-template-columns: 1fr; gap: 0.75rem; } }
+    .stage-when { font-family: 'Jost Variable', sans-serif; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: #94643e; padding-top: 0.45rem; }
+}
