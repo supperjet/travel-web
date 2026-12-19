@@ -1,17 +1,12 @@
-import { useEffect, type Ref } from "react";
-import { Link as RouterLink, NavLink as RouterNavLink, type LinkProps, type NavLinkProps } from "react-router-dom";
-
-export function Link(props: LinkProps & { ref?: Ref<HTMLAnchorElement> }) {
-  return <RouterLink {...props} reloadDocument />;
-}
-
-export function NavLink(props: NavLinkProps) {
-  return <RouterNavLink {...props} reloadDocument />;
-}
+import { Navigate } from "react-router-dom";
+export { Link, NavLink } from "react-router-dom";
 
 export function Redirect({ to }: { to: string }) {
-  useEffect(() => { window.location.replace(to); }, [to]);
-  return null;
+  return <Navigate to={to} replace />;
+}
+
+export function verifyEmailPath(next: string) {
+  return "/verify-email?next=" + encodeURIComponent(next);
 }
 
 export function loginPath(destination: string) {
@@ -23,6 +18,6 @@ export function afterLogin(search: string, fallback = "/account") {
   if (!next?.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
   const base = "https://local.invalid";
   const url = new URL(next, base);
-  if (url.origin !== base || /^\/(login|register)(\.html)?\/?$/i.test(url.pathname)) return fallback;
+  if (url.origin !== base || /^\/(login|register|verify-email)(\.html)?\/?$/i.test(url.pathname)) return fallback;
   return `${url.pathname}${url.search}${url.hash}`;
 }

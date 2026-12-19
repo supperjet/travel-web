@@ -1,3 +1,4 @@
+import { Link } from "../../routing/navigation";
 import "./index.less";
 import { useLanguage } from "../../i18n/LanguageProvider";
 
@@ -149,10 +150,10 @@ export function ConciergePage() {
             </div>
           </div>
           <div className="mt-10">
-            <a href="/companions" className="link-arrow">
+            <Link to="/companions" className="link-arrow">
               {t("conciergeDesign.meetTheLocalHosts")}{" "}
               <span className="a">{"→"}</span>
-            </a>
+            </Link>
           </div>
         </div>
       </section>

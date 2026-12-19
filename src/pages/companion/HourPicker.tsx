@@ -34,12 +34,13 @@ export function HourPicker({ availability, day, selected, onSelect }: {
   const count = (Number(day.endsAt.slice(0,2)) - firstHour + 24) % 24 || 24;
   const clock = (i: number) => String((firstHour + i) % 24).padStart(2, "0") + ":00";
   return <div className="hour-picker">
-    <header><strong>{new Date(availability.serviceDate + "T12:00:00").toLocaleDateString(language,{dateStyle:"long"})}</strong>
+    <header><strong>{new Date(availability.serviceDate + "T12:00:00").toLocaleDateString(language,{dateStyle:"full"})}</strong>
       <small>{t("host.Service day")} · {day.startsAt.slice(0,5)} → {day.endsAt.slice(0,5)}</small></header>
     <div className="hour-strip">{Array.from({length:count}, (_,i) => {
       const slot = slots.find(hour => time(hour.startsAt) === clock(i));
       const active = selected.some(hour => hour.id === slot?.id);
       return <button type="button" key={i} title={clock(i)} aria-label={clock(i)} aria-pressed={active}
+        data-first={active && slot === selected[0]} data-last={active && slot === selected.at(-1)}
         data-band={slot?.rateBand} data-status={active ? "selected" : slot?.status ?? "OCCUPIED"} disabled={!slot || !options.includes(slot)}
         onClick={() => slot && choose(slot.id, minimumHours)} />;
     })}</div>
@@ -47,13 +48,13 @@ export function HourPicker({ availability, day, selected, onSelect }: {
     <div className="hour-fields"><label>{t("host.Start time")}<select value={start} onChange={e => choose(e.target.value, minimumHours)}>
       {!start && <option value="">{t("host.Choose a start time")}</option>}{options.map(slot => <option key={slot.id} value={slot.id}>{time(slot.startsAt)}</option>)}</select></label>
       <label>{t("host.Duration · min 4h")}<select disabled={!start} value={selected.length || ""} onChange={e => choose(start,Number(e.target.value))}>
-        {!start && <option value="">—</option>}{durations.slice(minimumHours-1).map((slot,i) => <option key={slot.id} value={i+minimumHours}>{t("common.hourCount",{count:i+minimumHours})}</option>)}</select></label></div>
+        {!start && <option value="">—</option>}{durations.slice(minimumHours-1).map((slot,i) => <option key={slot.id} value={i+minimumHours}>{t("orders.hours",{count:i+minimumHours})}</option>)}</select></label></div>
     {!options.length && <p>{t("host.No four consecutive hours available.")}</p>}
-    <p>{t("host.End time")} · {selected.length ? time(selected.at(-1)!.endsAt) + (time(selected.at(-1)!.endsAt) < day.startsAt.slice(0,5) ? " · " + t("host.nextDay") : "") : "—"}</p>
+    <p>{t("host.End time")}: <strong>{selected.length ? time(selected.at(-1)!.endsAt) + (time(selected.at(-1)!.endsAt) < day.startsAt.slice(0,5) ? " · " + t("host.nextDay") : "") : "—"}</strong></p>
     <section><h3 className="eyebrow">{t("host.Fee breakdown")}</h3>
       {Object.entries(bands).map(([band,[label]]) => {
         const hours = selected.filter(slot => slot.rateBand === band);
-        return hours.length > 0 && <div key={band}><span>{time(hours[0].startsAt)}–{time(hours.at(-1)!.endsAt)}</span><span>{t(label)} · {hours[0].rateMultiplierBps / 10000}×</span><span>{t("common.hourCount",{count:hours.length})} × {formatMoney(hours[0].hourlyPriceAmount,currency,language)}</span><strong>{formatMoney(hours.reduce((v,h)=>v+BigInt(h.hourlyPriceAmount),0n).toString(),currency,language)}</strong></div>;
+        return hours.length > 0 && <div key={band}><span>{time(hours[0].startsAt)}–{time(hours.at(-1)!.endsAt)}</span><span>{t(label)} · {(hours[0].rateMultiplierBps / 10000).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 4 })}×</span><span>{t("orders.hours",{count:hours.length})} × {formatMoney(hours[0].hourlyPriceAmount,currency,language)}</span><strong>{formatMoney(hours.reduce((v,h)=>v+BigInt(h.hourlyPriceAmount),0n).toString(),currency,language)}</strong></div>;
       })}
     </section>
   </div>;

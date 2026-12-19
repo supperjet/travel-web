@@ -19,7 +19,7 @@ LocalLoop 客户端前端，通过 `travel-api` 完成注册、登录、目录�
 
 ## 页面与语言
 
-- 页面放在 `src/pages/<页面>/`，以 `index.tsx` 和 `index.less` 组织。HTML 模板放在同级的 `src/templates/`，路由表放在 `src/routing/routes.ts`。Vite 在 `dist/` 为各对外页面生成单独的 HTML。
+- 页面放在 `src/pages/<页面>/`，以 `index.tsx` 和 `index.less` 组织。SPA 共用 `src/templates/index.html` 和 `src/routing/routes.ts` 路由表；构建输出单个 HTML 入口。
 - 本地及 Cloudflare 保留 `/companions/:companionId`、`/orders/:orderId` 等链接，分别加载 `companion.html` 与 `order.html`。直接访问详情 HTML 时可用 `?id=…` 指定数据。
 - 首次访问默认英语，页头和页脚可切换简体中文，选择会保留到其他页面及下次访问。前端文案以消息键引用，英文与简体中文分别维护在 `src/i18n/en.ts` 和 `src/i18n/zh-CN.ts`，包括页面标题和描述。服务端提供的标题与介绍由目录数据决定。
 

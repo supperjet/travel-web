@@ -1,3 +1,4 @@
+import { Link } from "../routing/navigation";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { LanguageSelect } from "./LanguageSelect";
 
@@ -8,10 +9,10 @@ export function SiteFooter({ member, onLogout, loggingOut, logoutFailed }: { mem
       <div className="max-w-8xl mx-auto px-6 lg:px-10">
         <div className="grid grid-cols-2 md:grid-cols-12 gap-10 md:gap-8 mb-16">
           <div className="col-span-2 md:col-span-4">
-            <a href="/" className="flex items-baseline gap-3">
+            <Link to="/" className="flex items-baseline gap-3">
               <span className="font-display text-3xl text-paper">{t("footer.l")}</span>
               <span className="script-italic text-paper/70 text-base">{t("footer.yourLocalHostInChina")}</span>
-            </a>
+            </Link>
             <p className="mt-5 text-paper/65 text-[14px] leading-relaxed max-w-xs">{t("footer.aWorryFreeBlockOf")}</p>
             <div className="mt-6 flex items-center gap-3">
               <span className="w-9 h-9 inline-flex items-center justify-center border border-white/15   transition text-paper/80" role="img" aria-label={t("footer.instagram")}>
@@ -33,9 +34,9 @@ export function SiteFooter({ member, onLogout, loggingOut, logoutFailed }: { mem
           <div className="col-span-1 md:col-span-2">
             <h4 className="eyebrow-light text-paper/55 mb-5">{t("footer.service")}</h4>
             <ul className="space-y-3 text-[14px] text-paper/80 font-light">
-              <li><a href="/hotels" className="hover:text-bronze-soft transition">{t("footer.hotel")}</a></li>
-              <li><a href="/companions" className="hover:text-bronze-soft transition">{t("footer.host")}</a></li>
-              <li><a href="/#my-service" className="hover:text-bronze-soft transition">{t("footer.myService")}</a></li>
+              <li><Link to="/hotels" className="hover:text-bronze-soft transition">{t("footer.hotel")}</Link></li>
+              <li><Link to="/companions" className="hover:text-bronze-soft transition">{t("footer.host")}</Link></li>
+              <li><Link to="/#my-service" className="hover:text-bronze-soft transition">{t("footer.myService")}</Link></li>
               <li><span className=" transition">{t("footer.membership")}</span></li>
               <li><span className=" transition">{t("footer.giftATrip")}</span></li>
             </ul>
@@ -43,32 +44,32 @@ export function SiteFooter({ member, onLogout, loggingOut, logoutFailed }: { mem
           <div className="col-span-1 md:col-span-2" id="account">
             <h4 className="eyebrow-light text-paper/55 mb-5">{t("footer.account")}</h4>
             <ul className="space-y-3 text-[14px] text-paper/80 font-light">
-              <li className="auth-only"><a href="/account" className="hover:text-bronze-soft transition">{t("footer.personalInfo")}</a></li>
-              <li className="auth-only"><a href="/orders" className="hover:text-bronze-soft transition">{t("footer.myTrips")}</a></li>
-              <li className="auth-only"><a href="/concierge" className="hover:text-bronze-soft transition">{t("footer.messages")}</a></li>
-              <li><a href="/orders" className="hover:text-bronze-soft transition">{t("footer.cancelReschedule")}</a></li>
-              <li className="guest-only"><a href="/login" className="hover:text-bronze-soft transition">{t("footer.signIn")}</a></li>
+              <li className="auth-only"><Link to="/account" className="hover:text-bronze-soft transition">{t("footer.personalInfo")}</Link></li>
+              <li className="auth-only"><Link to="/orders" className="hover:text-bronze-soft transition">{t("footer.myTrips")}</Link></li>
+              <li className="auth-only"><Link to="/concierge" className="hover:text-bronze-soft transition">{t("footer.messages")}</Link></li>
+              <li><Link to="/orders" className="hover:text-bronze-soft transition">{t("footer.cancelReschedule")}</Link></li>
+              <li className="guest-only"><Link to="/login" className="hover:text-bronze-soft transition">{t("footer.signIn")}</Link></li>
               <li className="auth-only"><button type="button" onClick={onLogout} disabled={loggingOut} className="hover:text-bronze-soft transition">{t("footer.signOut")}</button></li>
             </ul>
           </div>
           <div className="col-span-2 md:col-span-2" id="help">
             <h4 className="eyebrow-light text-paper/55 mb-5">{t("footer.help")}</h4>
             <ul className="space-y-3 text-[14px] text-paper/80 font-light">
-              <li><a href="/companions#about-your-day" className="hover:text-bronze-soft transition">{t("footer.faq")}</a></li>
-              <li><a href="/orders" className="hover:text-bronze-soft transition">{t("footer.cancellation")}</a></li>
-              <li><a href="/trip" className="hover:text-bronze-soft transition">{t("footer.paymentVisa")}</a></li>
+              <li><Link to="/companions#about-your-day" className="hover:text-bronze-soft transition">{t("footer.faq")}</Link></li>
+              <li><Link to="/orders" className="hover:text-bronze-soft transition">{t("footer.cancellation")}</Link></li>
+              <li><Link to="/trip" className="hover:text-bronze-soft transition">{t("footer.paymentVisa")}</Link></li>
               <li><span className=" transition">{t("footer.privacy")}</span></li>
             </ul>
           </div>
           <div className="col-span-2 md:col-span-2">
             <h4 className="eyebrow-light text-paper/55 mb-5">{t("footer.contact")}</h4>
             <ul className="space-y-3 text-[14px] text-paper/80 font-light">
-              <li><a href="mailto:HUSH_G@gmail.com">{t("footer.hushGGmailCom")}</a></li>
+              <li><a href="mailto:support@finerhours.com">{t("footer.hushGGmailCom")}</a></li>
               <li className="text-paper/60 text-[13px] mt-1">{t("footer.replyWithin15Min")}</li>
             </ul>
             <h5 className="eyebrow-light text-paper/55 mt-8 mb-3">{t("footer.company")}</h5>
             <ul className="space-y-3 text-[14px] text-paper/80 font-light">
-              <li><a href="/#what-is" className="hover:text-bronze-soft transition">{t("footer.about")}</a></li>
+              <li><Link to="/#what-is" className="hover:text-bronze-soft transition">{t("footer.about")}</Link></li>
               <li><span className=" transition">{t("footer.press")}</span></li>
               <li><span className=" transition">{t("footer.careers")}</span></li>
             </ul>

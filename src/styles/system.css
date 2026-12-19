@@ -26,8 +26,44 @@ body {
 .status-pill { display: inline-flex; align-items: center; gap: 6px; }
 .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .state-icon { width: 28px; height: 28px; color: var(--ll-primary); }
-.state-icon-spin { animation: state-spin 1s linear infinite; }
-@keyframes state-spin { to { transform: rotate(360deg); } }
+.loading-state {
+  width: 100%;
+  min-height: 9rem;
+  display: grid;
+  place-items: center;
+  color: inherit;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font: 400 .95rem/1.5 var(--ll-font-body);
+}
+.loading-state-label { position: relative; }
+.loading-state-track {
+  position: absolute;
+  bottom: calc(100% + .85rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.5rem;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.loading-state-track::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--ll-primary);
+  transform: translateX(75%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-state { animation: loading-appear .2s ease-out .15s backwards; }
+  .loading-state-track::after { animation: loading-glide 1.4s ease-in-out infinite alternate; }
+}
+@keyframes loading-appear { from { opacity: 0; } }
+@keyframes loading-glide {
+  from { transform: translateX(0); }
+  to { transform: translateX(150%); }
+}
 
 .button { border: 0; min-height: 48px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; cursor: pointer; transition: transform .18s ease, background .18s ease, opacity .18s ease; }
 .button:hover { transform: translateY(-2px); }
@@ -52,7 +88,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
-  .state-icon-spin { animation: none; }
 }
 .host-monogram { display: grid; place-items: center; width: 100%; height: 100%; background: var(--ll-secondary); color: var(--ll-primary); font: italic 4rem var(--ll-font-script); }
-.lv-shell select, .lv-menu select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%2394643e' fill='none' stroke-width='1.5'/%3E%3C/svg%3E"); background-position: right .6rem center; background-repeat: no-repeat; padding-right: 2rem; }

@@ -9,6 +9,7 @@ const pageMetadata = {
   concierge: { title: "nav.concierge", description: "meta.concierge.description" },
   cart: { title: "nav.cart", description: "meta.cart.description" },
   login: { title: "nav.signIn", description: "meta.login.description" },
+  verifyEmail: { title: "otp.title", description: "otp.dialogDescription" },
   register: { title: "nav.joinUs", description: "meta.register.description" },
   account: { title: "nav.account", description: "meta.account.description" },
   orders: { title: "nav.myService", description: "meta.orders.description" },

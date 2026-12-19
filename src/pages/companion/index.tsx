@@ -1,4 +1,5 @@
 import "./index.less";
+import { toast } from "sonner";
 import { BookingCalendar } from "./BookingCalendar";
 import { ProfileSpread } from "./ProfileSpread";
 import { editorialHosts } from "../../catalog/featuredHosts";
@@ -16,12 +17,16 @@ import { ErrorState, LoadingState } from "../../components/AsyncState";
 import { Ratings, HostProfile } from "./HostProfile";
 import { HourPicker, bands, continuousHours } from "./HourPicker";
 import { apiRequest } from "../../api/client";
-import { useEntrance } from "../../motion/useEntrance";
+import { createPortal } from "react-dom";
+import { flyToCart } from "./cartFlight";
 
 function ReservationBar({ children }: { children: ReactNode }) {
-  const bar = useRef<HTMLDivElement>(null);
-  useEntrance(bar, "[data-reservation-content]");
-  return <div ref={bar} className="selection-bar"><div className="reservation-content" data-reservation-content>{children}</div></div>;
+  return createPortal(
+    <div className="selection-bar">
+      <div className="reservation-content">{children}</div>
+    </div>,
+    document.body,
+  );
 }
 
 export function CompanionDetailPage() {
@@ -42,6 +47,7 @@ export function CompanionDetailPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [added, setAdded] = useState(false);
   const [reserved, setReserved] = useState(false);
+  const thumb = useRef<HTMLDivElement>(null);
   const reservationTrigger = useRef<HTMLButtonElement>(null);
   const confirmReservation = useRef<HTMLButtonElement>(null);
   const cartLink = useRef<HTMLAnchorElement>(null);
@@ -90,17 +96,37 @@ export function CompanionDetailPage() {
   }, [added, reserved]);
 
   const rates = useQuery({ queryKey: ["companion-rates"], queryFn: () => apiRequest<Record<keyof typeof bands, number>>("/v1/companion-rates") });
-  const rateLegend = <div className="rate-legend">{Object.entries(bands).map(([band,[label,hours]]) => {
-    const multiplier = availability.data?.slots.find(slot => slot.rateBand === band)?.rateMultiplierBps ?? rates.data?.[band as keyof typeof bands];
-    return <span key={band}>{t(label)} {hours}{multiplier != null && ` · ${multiplier / 10000}×`}</span>;
-  })}</div>;
+  const startTime = companion.data?.serviceDay.startsAt.slice(0, 5) ?? "10:00";
+  const endTime = companion.data?.serviceDay.endsAt.slice(0, 5) ?? "02:00";
+  const availabilityIntro = (
+    <div className="availability-head">
+      <h2 className="eyebrow">{t("host.Choose a day")}</h2>
+      <p>
+        {t("host.pickerIntro")}<span>{startTime} → {endTime}
+          {endTime <= startTime && t("host.overnight")}
+        </span>{t("host.pickerInstructions")}
+      </p>
+      <div className="rate-legend">
+        {Object.entries(bands).map(([band, [label, hours]]) => {
+          const multiplier = availability.data?.slots.find(slot => slot.rateBand === band)?.rateMultiplierBps
+            ?? rates.data?.[band as keyof typeof bands];
+          return <span key={band}>
+            {t(band === "STANDARD" ? "host.dayRateLabel" : label)} {hours}
+            {multiplier != null && <> · <strong>{(multiplier / 10000).toLocaleString(language, {
+              minimumFractionDigits: 1, maximumFractionDigits: 4,
+            })}×</strong></>}
+          </span>;
+        })}
+      </div>
+    </div>
+  );
   const calendar = <BookingCalendar busyDates={availability.data?.busyDates} value={date} min={isoDateAfter(1)} max={isoDateAfter(companion.data?.bookingWindowDays ?? 30)}
     onChange={next => { setDate(next); setSelectedIds([]); setAdded(false); setReserved(false); }} />;
   if (featured && !companion.data) {
     return <div className="detail-page companion-detail-page">
       <ProfileSpread name={featured.name} editorial={featured} />
       <div className="companion-booking-layout"><section className="availability-section">
-      <Ratings ratings={featured.ratings} /><h2 className="eyebrow">{t("host.Choose a day")}</h2>{rateLegend}{calendar}
+      <Ratings ratings={featured.ratings} />{availabilityIntro}{calendar}
       {directory.isError || companion.isError
         ? <ErrorState error={directory.error || companion.error} retry={() => void (directory.isError ? directory.refetch() : companion.refetch())} />
         : directory.isLoading || companion.isLoading ? <LoadingState>{t("companion.checkingAvailability")}</LoadingState>
@@ -121,35 +147,48 @@ export function CompanionDetailPage() {
   const service = companion.data.services.find((item) => item.id === serviceId);
   const addSelection = () => {
     if (!service || !availability.data || selectedSlots.length === 0) return;
-    addItem({
-      key: `companion:${service.id}:${date}`,
+    const startsAt = selectedSlots[0].startsAt;
+    const endsAt = selectedSlots.at(-1)!.endsAt;
+    const result = addItem({
+      key: `companion:${service.id}:${startsAt}:${endsAt}`,
+      companionId: companion.data.id,
       type: "COMPANION",
       companionName: companion.data.displayName,
       serviceName: service.name,
       serviceId: service.id,
       date,
       availabilityIds: selectedSlots.map((slot) => slot.id),
-      startsAt: selectedSlots[0]!.startsAt,
-      endsAt: selectedSlots.at(-1)!.endsAt,
+      startsAt,
+      endsAt,
       timezone: availability.data.timezone,
       estimatedAmount,
       currency: availability.data.currency,
-    });
+    }, companion.data.services.map(option => option.id));
+    if (result !== "added") {
+      if (result === "duplicate") toast.info(t("cart.duplicateSlot"));
+      else toast.error(t("cart.overlappingSlot"));
+      returnToReservation.current = true;
+      setReserved(false);
+      return;
+    }
+    flyToCart(thumb.current);
     setReserved(false);
     setAdded(true);
   };
 
   const profile = companion.data.profile;
+  const editorial = editorialHosts.find(host => host.slug === profile.slug);
+  const portrait = profile.portraitUrl || editorial?.portraitUrl;
+  const slotTime = (value: string) => formatHour(value, companion.data.timezone, language);
   return (
     <div className="detail-page companion-detail-page">
-      <ProfileSpread name={companion.data.displayName} profile={profile} editorial={editorialHosts.find(host => host.slug === profile.slug)} />
+      <ProfileSpread name={companion.data.displayName} profile={profile} editorial={editorial} />
       <div className="companion-booking-layout">
       <section className="availability-section">
         <Ratings ratings={profile.ratings} />
-        <div className="availability-head">
-          <div><h2 className="eyebrow">{t("host.Choose a day")}</h2>
-          <p>{t("host.Service day")} · {companion.data.serviceDay.startsAt.slice(0,5)} → {companion.data.serviceDay.endsAt.slice(0,5)} · {companion.data.timezone}</p></div>
-          <div className="availability-fields">
+        {availabilityIntro}
+        {calendar}
+          {companion.data.services.length > 1 && <div className="availability-fields">
             <label>
               {t("common.service")}
               <select
@@ -171,9 +210,7 @@ export function CompanionDetailPage() {
               </select>
             </label>
 
-          </div>
-        </div>
-        {rateLegend}{calendar}
+          </div>}
         {availability.isLoading && (
           <LoadingState>{t("companion.checkingAvailability")}</LoadingState>
         )}
@@ -188,41 +225,30 @@ export function CompanionDetailPage() {
         {selectedIds.length > 0 && selectedSlots.length === 0 && (
           <p className="booking-feedback" role="status">{t("companion.availabilityChangedChooseYourHoursAgain")}</p>
         )}
-        {availability.data && !reserved && (
+        {availability.data && (
           <div className="booking-actions">
             <p>{t("host.Total")} <strong>{formatMoney(estimatedAmount, availability.data!.currency, language)}</strong></p>
-            <button ref={reservationTrigger} className="button button-accent" type="button" disabled={added || !selectedSlots.length} onClick={() => setReserved(true)}>
-              {t(added ? "companion.inYourCart" : "companion.reserveThisSlot")}
+            <button ref={reservationTrigger} className="button button-accent" type="button" disabled={added || reserved || !selectedSlots.length} onClick={() => setReserved(true)}>
+              {t(added ? "companion.inYourCart" : reserved ? "host.reserved" : "companion.reserveThisSlot")}
             </button>
             {added && <Link ref={cartLink} className="lv-text-link" to="/trip">{t("cart.viewCart")}</Link>}
           </div>
         )}
         {selectedSlots.length > 0 && reserved && (
           <ReservationBar>
-            <div>
-              <span>{companion.data.displayName} · {date} · {t("common.hourCount", { count: selectedSlots.length })}</span>
-              <strong>
-                {formatHour(
-                  selectedSlots[0]!.startsAt,
-                  companion.data.timezone,
-                  language,
-                )}{" "}
-                –{" "}
-                {formatHour(
-                  selectedSlots.at(-1)!.endsAt,
-                  companion.data.timezone,
-                  language,
-                )}
-              </strong>
+            <div ref={thumb} className="reservation-thumb" aria-hidden="true">
+              {portrait ? <img src={portrait} alt="" /> : companion.data.displayName.slice(0, 1)}
             </div>
-            <div>
-              <span>{t("host.Total")}</span>
-              <strong>
-                {formatMoney(estimatedAmount, availability.data!.currency, language)}
-              </strong>
+            <div className="reservation-info">
+              <span className="reservation-name">{companion.data.displayName}</span>
+              <span>{new Date(date + "T12:00:00").toLocaleDateString(language, { month: "short", day: "numeric" })} · {slotTime(selectedSlots[0].startsAt)}–{slotTime(selectedSlots.at(-1)!.endsAt)} · {t("orders.hours", { count: selectedSlots.length })}</span>
+              <div className="reservation-total">
+                <span>{t("host.Total")}</span>
+                <strong>{formatMoney(estimatedAmount, availability.data!.currency, language)}</strong>
+              </div>
             </div>
             <div className="reservation-actions">
-              <button className="button button-light" type="button" onClick={() => {
+              <button className="reservation-remove" type="button" onClick={() => {
                 returnToReservation.current = true;
                 setReserved(false);
               }}>{t("cart.remove")}</button>
@@ -230,6 +256,7 @@ export function CompanionDetailPage() {
             </div>
           </ReservationBar>
         )}
+        <Link className="host-return" to="/companions#hosts">{t("host.backAll")} →</Link>
       </section>
       <HostProfile profile={profile} slug={profile.slug} />
       </div>

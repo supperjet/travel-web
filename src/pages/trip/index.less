@@ -121,20 +121,137 @@
     position: static;
   }
 }
-.package-panel { background: white; padding: 1.25rem 1.25rem 0; }
-.package-panel > .eyebrow { margin: .2rem 0 .65rem; }
-.package-types > div { position: relative; }
-.package-types > div:first-child { box-shadow: 0 10px 30px #94643e20; padding-right: 1.65rem; }
-.package-types > div:first-child::after { content: '✓'; position: absolute; right: .55rem; top: .7rem; color: var(--ll-primary); }
-.package-types [aria-disabled] small { position: absolute; top: -.65rem; right: -.45rem; padding: .18rem .48rem; border-radius: 1rem; background: var(--ll-primary); color: white; font-size: .58rem; text-transform: uppercase; }
-.package-slot { background: var(--ll-surface); padding: .75rem .85rem; font-size: .82rem; }
-.package-slot strong { font: 500 1.16rem var(--ll-font-script); }
-.package-slot button { justify-self: start; text-decoration: underline; cursor: pointer; }
-.package-empty-slot { padding: .65rem; border: 1px dashed #d8cfbd; color: #70685b; }
-.concierge-slot { grid-template-columns: 1fr auto; align-items: baseline; }
-.concierge-slot p { grid-column: 1/-1; }
-.concierge-slot span { color: var(--ll-primary); font-size: .7rem; text-transform: uppercase; }
-.package-checkout { margin: 1.25rem -1.25rem 0; gap: 0; }
-.package-checkout .button { min-height: 52px; text-transform: uppercase; font-size: .8rem; letter-spacing: .14em; }
-.package-checkout small { padding: .55rem 1rem; text-align: center; }
-.trip-price .fill-slot { padding: .5rem .75rem; background: var(--ll-primary); color: white; text-decoration: none; }
+.package-panel {
+  background: white;
+  padding: 1.25rem 1.25rem 0;
+}
+.package-panel > .eyebrow {
+  margin: 0.2rem 0 0.65rem;
+}
+.package-types > div {
+  position: relative;
+}
+.package-types > div:first-child {
+  box-shadow: 0 10px 30px #94643e20;
+  padding-right: 1.65rem;
+}
+.package-types > div:first-child::after {
+  content: "✓";
+  position: absolute;
+  right: 0.55rem;
+  top: 0.7rem;
+  color: var(--ll-primary);
+}
+.package-types [aria-disabled] small {
+  position: absolute;
+  top: -0.65rem;
+  right: -0.45rem;
+  padding: 0.18rem 0.48rem;
+  border-radius: 1rem;
+  background: var(--ll-primary);
+  color: white;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+}
+.package-slot {
+  background: var(--ll-surface);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.82rem;
+}
+.package-slot strong {
+  font: 500 1.16rem var(--ll-font-script);
+}
+.package-slot button {
+  justify-self: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.package-empty-slot {
+  padding: 0.65rem;
+  border: 1px dashed #d8cfbd;
+  color: #70685b;
+}
+.concierge-slot {
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+.concierge-slot p {
+  grid-column: 1/-1;
+}
+.concierge-slot span {
+  color: var(--ll-primary);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+.package-checkout {
+  margin: 1.25rem -1.25rem 0;
+  gap: 0;
+}
+.package-checkout .button {
+  min-height: 52px;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+}
+.package-checkout small {
+  padding: 0.55rem 1rem;
+  text-align: center;
+}
+.trip-price .fill-slot {
+  padding: 0.5rem 0.75rem;
+  background: var(--ll-primary);
+  color: white;
+  text-decoration: none;
+}
+.checkout-verify-overlay {
+  position: fixed;
+  inset: 0;
+  background: #18151488;
+  z-index: 100;
+}
+.checkout-verify-dialog {
+  position: fixed;
+  z-index: 101;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(calc(100% - 2rem), 27rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1.25rem, 6vw, 2rem);
+  background: #faf7f1;
+  color: #201b18;
+}
+.checkout-verify-dialog h2 {
+  padding-right: 2rem;
+  font: 1.5rem var(--ll-font-display);
+}
+.checkout-verify-dialog p {
+  margin: 1rem 0 1.5rem;
+}
+.checkout-verify-close {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  &:hover { color: var(--ll-primary); }
+  &:focus-visible { outline: 1px solid var(--ll-primary); outline-offset: -5px; }
+}
+.checkout-verify-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .75rem;
+  .button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding-inline: 1.25rem;
+  }
+}
+@media (max-width: 420px) {
+  .checkout-verify-actions .button { width: 100%; }
+}

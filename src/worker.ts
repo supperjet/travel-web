@@ -1,4 +1,4 @@
-import { pageDocument } from "./routing/routes";
+import { pages } from "./routing/routes";
 
 export interface FetchBinding {
   fetch(request: Request): Promise<Response>;
@@ -19,10 +19,11 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
   const url = new URL(request.url);
   if (isApiPath(url.pathname)) return env.API.fetch(request);
 
-  const document = pageDocument(url.pathname);
-  if (!document) return env.ASSETS.fetch(request);
+  const navigation = request.method === "GET" || request.method === "HEAD";
+  const legacy = Object.values(pages).some(page => page.document === url.pathname);
+  if (!navigation || (!legacy && /\.[^/]+$/.test(url.pathname))) return env.ASSETS.fetch(request);
 
-  url.pathname = document;
+  url.pathname = "/index.html";
   return env.ASSETS.fetch(new Request(url, request));
 }
 

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 
 export type BookingDraftItem = HotelDraftItem | CompanionDraftItem;
 
@@ -21,6 +21,7 @@ export interface HotelDraftItem {
 export interface CompanionDraftItem {
   key: string;
   type: "COMPANION";
+  companionId?: string; // Older saved drafts only have a service ID.
   companionName: string;
   serviceName: string;
   serviceId: string;
@@ -35,7 +36,7 @@ export interface CompanionDraftItem {
 
 interface BookingDraftContextValue {
   items: BookingDraftItem[];
-  addItem(item: BookingDraftItem): void;
+  addItem(item: BookingDraftItem, hostServices?: string[]): "added" | "duplicate" | "conflict";
   removeItem(key: string): void;
   finishCheckout(keys: string[]): void;
   clear(): void;
@@ -55,25 +56,48 @@ function readInitialItems(): BookingDraftItem[] {
 
 export function BookingDraftProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<BookingDraftItem[]>(readInitialItems);
-  useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(items)); } catch { /* Keep the in-memory cart available. */ }
-  }, [items]);
+  // Keep consecutive cart actions in sync even before React renders the next state.
+  const current = useRef(items);
 
-  const value = useMemo<BookingDraftContextValue>(() => ({
-    items,
-    addItem: (item) => setItems((current) => [...current.filter((existing) => existing.key !== item.key), item]),
-    removeItem: (key) => setItems((current) => current.filter((item) => item.key !== key)),
-    finishCheckout: (keys) => {
-      const remaining = items.filter(item => !keys.includes(item.key));
-      try { localStorage.setItem(storageKey, JSON.stringify(remaining)); } catch { /* Storage can be unavailable. */ }
-      setItems(remaining);
-    },
-    clear: () => {
-      // Checkout leaves this document as soon as the order is created.
-      try { localStorage.removeItem(storageKey); } catch { /* Storage may be unavailable. */ }
-      setItems([]);
-    },
-  }), [items]);
+  const value = useMemo<BookingDraftContextValue>(() => {
+    function save(next: BookingDraftItem[]) {
+      current.current = next;
+      setItems(next);
+      try {
+        if (next.length) localStorage.setItem(storageKey, JSON.stringify(next));
+        else localStorage.removeItem(storageKey);
+      } catch { /* Keep the in-memory cart available. */ }
+    }
+
+    return {
+      items,
+      addItem(item, hostServices = []) {
+        if (item.type === "HOTEL") {
+          save([...current.current.filter(existing => existing.key !== item.key), item]);
+          return "added";
+        }
+        const start = Date.parse(item.startsAt);
+        const end = Date.parse(item.endsAt);
+        for (const existing of current.current) {
+          if (existing.type !== "COMPANION") continue;
+          const sameHost = existing.companionId && item.companionId
+            ? existing.companionId === item.companionId
+            : existing.serviceId === item.serviceId || hostServices.includes(existing.serviceId);
+          if (!sameHost) continue;
+
+          const from = Date.parse(existing.startsAt);
+          const to = Date.parse(existing.endsAt);
+          if (start === from && end === to) return "duplicate";
+          if (start < to && end > from) return "conflict";
+        }
+        save([...current.current, item]);
+        return "added";
+      },
+      removeItem: key => save(current.current.filter(item => item.key !== key)),
+      finishCheckout: keys => save(current.current.filter(item => !keys.includes(item.key))),
+      clear: () => save([]),
+    };
+  }, [items]);
 
   return <BookingDraftContext.Provider value={value}>{children}</BookingDraftContext.Provider>;
 }

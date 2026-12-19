@@ -1,5 +1,5 @@
-import { lazy, useEffect, type ReactNode } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Fragment, lazy, useEffect, type ReactNode } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 
 import { RequireAuth } from "./auth/RequireAuth";
 import { AppShell } from "./components/AppShell";
@@ -17,6 +17,9 @@ const RegisterPage = lazy(() =>
   import("./pages/register").then((module) => ({
     default: module.RegisterPage,
   })),
+);
+const VerifyEmailPage = lazy(() =>
+  import("./pages/verify-email").then(module => ({ default: module.VerifyEmailPage })),
 );
 const AccountPage = lazy(() =>
   import("./pages/account").then((module) => ({ default: module.AccountPage })),
@@ -61,6 +64,7 @@ const HotelPreviewPage = lazy(() =>
 );
 
 function Screen({ name, children }: { name: PageName; children: ReactNode }) {
+  const { pathname, search, hash } = useLocation();
   const { language } = useLanguage();
   useEffect(() => {
     const metadata = localizedMetadata(language, name);
@@ -70,11 +74,12 @@ function Screen({ name, children }: { name: PageName; children: ReactNode }) {
       ?.setAttribute("content", metadata.description);
   }, [language, name]);
   useEffect(() => {
-    const anchor = window.location.hash.slice(1);
+    const anchor = hash.slice(1);
     if (anchor)
       document.getElementById(anchor)?.scrollIntoView({ behavior: "instant" });
-  }, [name]);
-  return children;
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
+  return <Fragment key={pathname + (name === "host" || name === "order" ? search : "")}>{children}</Fragment>;
 }
 
 function pageRoutes(name: PageName, page: ReactNode) {
@@ -101,6 +106,7 @@ export function App() {
         {pageRoutes("login", <LoginPage />)}
         {pageRoutes("register", <RegisterPage />)}
         <Route element={<RequireAuth />}>
+          {pageRoutes("verifyEmail", <VerifyEmailPage />)}
           {pageRoutes("account", <AccountPage />)}
           {pageRoutes("orders", <OrderListPage />)}
           {pageRoutes("order", <OrderDetailPage />)}

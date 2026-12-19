@@ -2,17 +2,17 @@ import "./AppShell.less";
 import { LanguageSelect } from "./LanguageSelect";
 import { SiteFooter } from "./SiteFooter";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Check, CircleAlert, Menu, ShoppingBag, X } from "lucide-react";
 import { Suspense, useRef, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Toaster } from "sonner";
 
 import { useAuth } from "../auth/AuthProvider";
 import { useBookingDraft } from "../booking/BookingDraftProvider";
 import { useLanguage } from "../i18n/LanguageProvider";
 import { useEntrance } from "../motion/useEntrance";
-import { Link, NavLink } from "../routing/navigation";
-import { NavigationProgress, PageLoading } from "./PageLoading";
+import { Link, NavLink, verifyEmailPath } from "../routing/navigation";
+import { PageLoading } from "./PageLoading";
 
 const primaryLinks = [
   { to: "/companions", label: "nav.host" },
@@ -21,11 +21,13 @@ const primaryLinks = [
 ] as const;
 
 export function AppShell() {
-  const { pathname } = useLocation();
-  const isAuthPage = /^\/(login|register)(\.html)?\/?$/.test(pathname);
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const isAuthPage = /^\/(login|register|verify-email)(\.html)?\/?$/.test(pathname);
   const { identity, logout } = useAuth();
   const { items } = useBookingDraft();
   const { t } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
 
@@ -34,13 +36,18 @@ export function AppShell() {
     setLogoutFailed(false);
     try {
       await logout();
-      window.location.assign("/");
+      setMenuOpen(false);
+      navigate("/", {replace:true});
     } catch {
       setLogoutFailed(true);
+    } finally {
       setIsLoggingOut(false);
     }
   };
 
+  const verificationTag = identity && !identity.user.emailVerified && !/^\/verify-email(?:\.html)?\/?$/.test(pathname)
+    ? <Link className="email-status-tag" to={verifyEmailPath(pathname + search + hash)}>{t("otp.unverifiedTag")}</Link>
+    : null;
   const sessionLinks = identity ? (
     <>
       <Link to="/orders">{t("nav.myService")}</Link>
@@ -72,6 +79,7 @@ export function AppShell() {
           </Link>
           {isAuthPage ? (
             <div className="auth-header-actions">
+              {verificationTag}
               <LanguageSelect />
               <Link to="/">← {t("nav.backHome")}</Link>
             </div>
@@ -85,6 +93,7 @@ export function AppShell() {
                 ))}
               </nav>
               <div className="lv-actions">
+                {verificationTag}
                 <Link
                   className="lv-cart"
                   to="/trip"
@@ -135,7 +144,7 @@ export function AppShell() {
                     sessionLinks
                   )}
                 </div>
-                <Dialog.Root>
+                <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
                   <Dialog.Trigger
                     className="lv-menu-trigger"
                     aria-label={t("nav.openMenu")}
@@ -144,7 +153,7 @@ export function AppShell() {
                   </Dialog.Trigger>
                   <Dialog.Portal>
                     <Dialog.Overlay className="lv-menu-overlay" />
-                    <MobileMenu>{sessionLinks}</MobileMenu>
+                    <MobileMenu><div onClick={e => {if (e.target instanceof Element && e.target.closest("a")) setMenuOpen(false);}}>{sessionLinks}</div></MobileMenu>
                   </Dialog.Portal>
                 </Dialog.Root>
               </div>
@@ -152,7 +161,6 @@ export function AppShell() {
           )}
         </div>
       </header>
-      <NavigationProgress />
       <main id="main-content" tabIndex={-1}>
         <Suspense
           fallback={<PageLoading />}
@@ -166,7 +174,14 @@ export function AppShell() {
         loggingOut={isLoggingOut}
         logoutFailed={logoutFailed}
       />
-      <Toaster richColors position="top-center" />
+      <Toaster
+        position="top-center"
+        icons={{ success: <Check size={18} />, error: <CircleAlert size={18} /> }}
+        toastOptions={{
+          unstyled: true,
+          classNames: { toast: "site-toast", icon: "site-toast-icon", error: "site-toast-error" },
+        }}
+      />
     </div>
   );
 }

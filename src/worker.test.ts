@@ -30,10 +30,12 @@ describe("Cloudflare web worker", () => {
 
   it.each([
     ["/", "/index.html"],
-    ["/companions?language=en", "/companions.html?language=en"],
-    ["/companions/mei-lin", "/companion.html"],
-    ["/orders/order-1", "/order.html"],
-    ["/hotels/example", "/hotels.html"],
+    ["/companions?language=en", "/index.html?language=en"],
+    ["/companions/mei-lin", "/index.html"],
+    ["/orders/order-1", "/index.html"],
+    ["/hotels/example", "/index.html"],
+    ["/companion.html?id=mei-lin", "/index.html?id=mei-lin"],
+    ["/verify-email?next=/trip", "/index.html?next=/trip"],
   ])("serves a page document for %s", async (path, document) => {
     const { env, api, assets } = createEnv();
     await handleRequest(new Request(`https://travel-web.test${path}`), env);

@@ -10,32 +10,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "none",
-    "not_found_handling": "404-page",
-    "run_worker_first": [
-      "/",
-      "/companions",
-      "/companions/*",
-      "/hotels",
-      "/hotels/*",
-      "/concierge",
-      "/concierge/",
-      "/trip",
-      "/trip/",
-      "/login",
-      "/login/",
-      "/register",
-      "/register/",
-      "/account",
-      "/account/",
-      "/orders",
-      "/orders/*",
-      "/api",
-      "/api/*",
-      "/v1",
-      "/v1/*",
-      "/health",
-      "/ready"
-    ]
+    "run_worker_first": true
   },
   "env": {
     "test": {

@@ -39,5 +39,5 @@ export function TextField({ label, hint, error, className, id, ...props }: Input
 export function SelectField({ label, hint, error, className, id, children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & Omit<FieldFrameProps, "htmlFor">) {
   const inputId = id ?? props.name;
   if (!inputId) throw new Error("SelectField requires id or name");
-  return <FieldFrame label={label} htmlFor={inputId} hint={hint} error={error} className={className}><select id={inputId} className={controlClass} aria-invalid={Boolean(error)} {...props}>{children}</select></FieldFrame>;
+  return <FieldFrame label={label} htmlFor={inputId} hint={hint} error={error} className={className}><select id={inputId} aria-invalid={Boolean(error)} {...props}>{children}</select></FieldFrame>;
 }

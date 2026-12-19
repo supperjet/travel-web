@@ -25,6 +25,7 @@ export interface Order {
   serviceFeeAmount: string;
   totalAmount: string;
   paymentDueAt: string;
+  paidAt?: string | null;
   companionServices?: Array<{orderItemId:string; reservationStatus:string; progress:"NOT_STARTED"|"DEPARTED"|"IN_PROGRESS"|"ENDED"}>;
   refunds?: Array<{id?:string;orderItemId: string | null; amount: string; status: string}>;
   items: OrderItem[];

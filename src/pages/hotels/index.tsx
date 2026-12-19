@@ -1,3 +1,4 @@
+import { Link } from "../../routing/navigation";
 import "./index.less";
 import { useState } from "react";
 import { hotelCollection } from "./collection";
@@ -179,7 +180,7 @@ export function HotelPreviewPage() {
                 <p className="eyebrow">{t("homeDesign.comingSoon")}</p>
                 <h3>{t("homeDesign.hotelBookingOpensSoon")}</h3>
                 <p>{t("hotelsDesign.weReHandPickingShanghaiSFinest")}</p>
-                <a className="hotels-veil-link" href="/companions">{t("hotelsDesign.meetTheHosts")}</a>
+                <Link className="hotels-veil-link" to="/companions">{t("hotelsDesign.meetTheHosts")}</Link>
               </div>
             </div>
             {hotelCollection.map(hotel => <article key={hotel.name} className="grid md:grid-cols-2 border border-line bg-paper" inert>

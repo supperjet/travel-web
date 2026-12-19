@@ -1,3 +1,4 @@
+import { Link } from "../../routing/navigation";
 import "./index.less";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { useAuth } from "../../auth/AuthProvider";
@@ -145,7 +146,7 @@ export function HomePage() {
               className="mt-10 md:mt-12 flex flex-wrap items-center gap-3 md:gap-4"
               data-enter=""
             >
-              <a href="/hotels" className="btn-primary guest-only">
+              <Link to="/hotels" className="btn-primary guest-only">
                 {t("homeDesign.planMyStay")}{" "}
                 <svg
                   width="14"
@@ -158,11 +159,11 @@ export function HomePage() {
                 >
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
-              </a>
-              <a href="/register" className="btn-ghost guest-only">
+              </Link>
+              <Link to="/register" className="btn-ghost guest-only">
                 {t("homeDesign.joinUs")}
-              </a>
-              <a href="/orders" className="btn-primary auth-only">
+              </Link>
+              <Link to="/orders" className="btn-primary auth-only">
                 {t("homeDesign.myService")}{" "}
                 <svg
                   width="14"
@@ -175,10 +176,10 @@ export function HomePage() {
                 >
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
-              </a>
-              <a href="/companions" className="btn-ghost auth-only">
+              </Link>
+              <Link to="/companions" className="btn-ghost auth-only">
                 {t("homeDesign.browseHosts")}
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -289,9 +290,9 @@ export function HomePage() {
                 {" "}
                 {t("homeDesign.aHostWhoLivesHereAndShows")}{" "}
               </p>
-              <a href="/companions" className="mt-8 link-arrow">
+              <Link to="/companions" className="mt-8 link-arrow">
                 {t("homeDesign.meetTheHosts")} <span className="a">{"→"}</span>
-              </a>
+              </Link>
             </article>
             <article className="bg-ink p-8 md:p-10 group">
               <div className="flex items-baseline gap-4 mb-8">
@@ -352,10 +353,10 @@ export function HomePage() {
                 {" "}
                 {t("homeDesign.fromTheMomentYouBookToThe")}{" "}
               </p>
-              <a href="/orders" className="mt-8 link-arrow">
+              <Link to="/orders" className="mt-8 link-arrow">
                 {t("homeDesign.startAConversation")}{" "}
                 <span className="a">{"→"}</span>
-              </a>
+              </Link>
             </article>
           </div>
         </div>
@@ -381,16 +382,16 @@ export function HomePage() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <a href="/companions" className="link-arrow whitespace-nowrap">
+              <Link to="/companions" className="link-arrow whitespace-nowrap">
                 {t("homeDesign.meetAllHosts")} <span className="a">{"→"}</span>
-              </a>
+              </Link>
             </div>
           </div>
           <div className="md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-7 md:gap-y-14 -mx-6 md:mx-0">
             <div className="md:contents flex gap-5 overflow-x-auto no-scrollbar px-6 md:px-0 snap-x snap-mandatory">
               <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <a
-                  href="/companions/mei-lin"
+                <Link
+                  to="/companions/mei-lin"
                   className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
                 >
                   <img
@@ -398,7 +399,7 @@ export function HomePage() {
                     alt={t("homeDesign.meiLin")}
                     className="w-full h-full object-cover"
                   />
-                </a>
+                </Link>
                 <div className="pt-6">
                   <h3 className="index-host-name">{t("homeDesign.meiLin")}</h3>
                   <p className="host-scores mt-3 mb-3">
@@ -412,15 +413,15 @@ export function HomePage() {
                     {" "}
                     {t("homeDesign.bornAndRaisedInShanghaiQuietLanes")}{" "}
                   </p>
-                  <a href="/companions/mei-lin" className="mt-5 link-arrow">
+                  <Link to="/companions/mei-lin" className="mt-5 link-arrow">
                     {t("homeDesign.viewProfile")}{" "}
                     <span className="a">{"→"}</span>
-                  </a>
+                  </Link>
                 </div>
               </article>
               <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <a
-                  href="/companions/xiao-yu"
+                <Link
+                  to="/companions/xiao-yu"
                   className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
                 >
                   <img
@@ -428,7 +429,7 @@ export function HomePage() {
                     alt={t("homeDesign.xiaoYu")}
                     className="w-full h-full object-cover"
                   />
-                </a>
+                </Link>
                 <div className="pt-6">
                   <h3 className="index-host-name">{t("homeDesign.xiaoYu")}</h3>
                   <p className="host-scores mt-3 mb-3">
@@ -442,15 +443,15 @@ export function HomePage() {
                     {" "}
                     {t("homeDesign.goldenHourWalksAlongTheBundHidden")}{" "}
                   </p>
-                  <a href="/companions/xiao-yu" className="mt-5 link-arrow">
+                  <Link to="/companions/xiao-yu" className="mt-5 link-arrow">
                     {t("homeDesign.viewProfile")}{" "}
                     <span className="a">{"→"}</span>
-                  </a>
+                  </Link>
                 </div>
               </article>
               <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <a
-                  href="/companions/an-qi"
+                <Link
+                  to="/companions/an-qi"
                   className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
                 >
                   <img
@@ -458,7 +459,7 @@ export function HomePage() {
                     alt={t("homeDesign.anQi")}
                     className="w-full h-full object-cover"
                   />
-                </a>
+                </Link>
                 <div className="pt-6">
                   <h3 className="index-host-name">{t("homeDesign.anQi")}</h3>
                   <p className="host-scores mt-3 mb-3">
@@ -472,15 +473,15 @@ export function HomePage() {
                     {" "}
                     {t("homeDesign.galleryHoppingAtM50WhileThePaint")}{" "}
                   </p>
-                  <a href="/companions/an-qi" className="mt-5 link-arrow">
+                  <Link to="/companions/an-qi" className="mt-5 link-arrow">
                     {t("homeDesign.viewProfile")}{" "}
                     <span className="a">{"→"}</span>
-                  </a>
+                  </Link>
                 </div>
               </article>
               <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <a
-                  href="/companions/lin-na"
+                <Link
+                  to="/companions/lin-na"
                   className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
                 >
                   <img
@@ -488,7 +489,7 @@ export function HomePage() {
                     alt={t("homeDesign.linNa")}
                     className="w-full h-full object-cover"
                   />
-                </a>
+                </Link>
                 <div className="pt-6">
                   <h3 className="index-host-name">{t("homeDesign.linNa")}</h3>
                   <p className="host-scores mt-3 mb-3">
@@ -502,10 +503,10 @@ export function HomePage() {
                     {" "}
                     {t("homeDesign.treatsTheCityLikeATreasureMap")}{" "}
                   </p>
-                  <a href="/companions/lin-na" className="mt-5 link-arrow">
+                  <Link to="/companions/lin-na" className="mt-5 link-arrow">
                     {t("homeDesign.viewProfile")}{" "}
                     <span className="a">{"→"}</span>
-                  </a>
+                  </Link>
                 </div>
               </article>
             </div>
@@ -528,13 +529,13 @@ export function HomePage() {
                 {t("homeDesign.stays")}{" "}
               </h2>
             </div>
-            <a
-              href="/hotels"
+            <Link
+              to="/hotels"
               className="link-arrow whitespace-nowrap self-start md:self-end"
             >
               {t("homeDesign.allShanghaiHotels")}{" "}
               <span className="a">{"→"}</span>
-            </a>
+            </Link>
           </div>
           <div className="home-hotels-preview">
             <div
@@ -542,8 +543,8 @@ export function HomePage() {
               inert
             >
               <article className="group border border-line bg-paper">
-                <a
-                  href="/hotels"
+                <Link
+                  to="/hotels"
                   className="block img-zoom bg-ink-soft"
                   aria-label={t("homeDesign.viewBundViewReserve")}
                 >
@@ -564,7 +565,7 @@ export function HomePage() {
                       className="collage-sub tone-warm"
                     />
                   </div>
-                </a>
+                </Link>
                 <div
                   className="p-6 flex flex-col"
                   style={{ minHeight: "280px" }}
@@ -611,15 +612,15 @@ export function HomePage() {
                         </span>
                       </div>
                     </div>
-                    <a href="/hotels" className="btn-outline-ink">
+                    <Link to="/hotels" className="btn-outline-ink">
                       {t("homeDesign.viewPrices")}
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </article>
               <article className="group border border-line bg-paper">
-                <a
-                  href="/hotels"
+                <Link
+                  to="/hotels"
                   className="block img-zoom bg-ink-soft"
                   aria-label={t("homeDesign.viewLaneHouse7")}
                 >
@@ -640,7 +641,7 @@ export function HomePage() {
                       className="collage-sub tone-warm"
                     />
                   </div>
-                </a>
+                </Link>
                 <div
                   className="p-6 flex flex-col"
                   style={{ minHeight: "280px" }}
@@ -686,15 +687,15 @@ export function HomePage() {
                         </span>
                       </div>
                     </div>
-                    <a href="/hotels" className="btn-outline-ink">
+                    <Link to="/hotels" className="btn-outline-ink">
                       {t("homeDesign.viewPrices")}
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </article>
               <article className="group border border-line bg-paper">
-                <a
-                  href="/hotels"
+                <Link
+                  to="/hotels"
                   className="block img-zoom bg-ink-soft"
                   aria-label={t("homeDesign.viewTheHeritageMansion")}
                 >
@@ -715,7 +716,7 @@ export function HomePage() {
                       className="collage-sub tone-warm"
                     />
                   </div>
-                </a>
+                </Link>
                 <div
                   className="p-6 flex flex-col"
                   style={{ minHeight: "280px" }}
@@ -760,9 +761,9 @@ export function HomePage() {
                         </span>
                       </div>
                     </div>
-                    <a href="/hotels" className="btn-outline-ink">
+                    <Link to="/hotels" className="btn-outline-ink">
                       {t("homeDesign.viewPrices")}
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -772,9 +773,9 @@ export function HomePage() {
                 <p className="eyebrow">{t("homeDesign.comingSoon")}</p>
                 <h3>{t("homeDesign.hotelBookingOpensSoon")}</h3>
                 <p>{t("homeDesign.weReHandPickingShanghaiSFinest")}</p>
-                <a className="home-hotels-veil-link" href="/companions">
+                <Link className="home-hotels-veil-link" to="/companions">
                   {t("homeDesign.meetTheHost")}
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -1140,17 +1141,17 @@ export function HomePage() {
             {t("homeDesign.signUpAndADedicatedConciergeWill")}{" "}
           </p>
           <div className="mt-10 flex flex-col items-center gap-3">
-            <a
-              href="/register"
+            <Link
+              to="/register"
               className="btn-primary guest-only !px-10 md:!px-14 !py-4 md:!py-5 !text-[13px] md:!text-sm md:!tracking-[0.2em]"
             >
               {t("homeDesign.joinUs")}{" "}
               <span aria-hidden="true" className="ml-2">
                 {"→"}
               </span>
-            </a>
+            </Link>
             <a
-              href="mailto:HUSH_G@gmail.com"
+              href="mailto:support@finerhours.com"
               className="auth-only font-ui text-[13px] tracking-[0.14em] uppercase text-paper/85 hover:text-bronze-soft transition"
             >
               {t("homeDesign.hushGGmailCom")}

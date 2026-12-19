@@ -1,13 +1,12 @@
 import "../../styles/auth.less";
 import "./index.less";
-import { VerifyEmail } from "./VerifyEmail";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLocation } from "react-router-dom";
 
-import { afterLogin, Link, Redirect } from "../../routing/navigation";
+import { afterLogin, Link, Redirect, verifyEmailPath } from "../../routing/navigation";
 import { z } from "zod";
 
 import { useAuth } from "../../auth/AuthProvider";
@@ -90,7 +89,7 @@ export function RegisterPage() {
     },
   );
 
-  if (identity?.user.emailVerified) return <Redirect to={destination} />;
+  if (identity) return <Redirect to={identity.user.emailVerified ? destination : verifyEmailPath(destination)} />;
 
   const handleSubmit = form.handleSubmit(async (values) => {
     setError(null);
@@ -127,7 +126,7 @@ export function RegisterPage() {
         <p>{t("register.intro")}</p>
       </section>
       <section className="auth-panel">
-        {identity ? <VerifyEmail key={identity.user.id} user={identity.user} /> : <div className="auth-form-wrap register-form-wrap">
+        <div className="auth-form-wrap register-form-wrap">
           <h2>{t("register.createAnAccount")}</h2>
           <p className="form-intro">{t("register.contactHint")}</p>
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
@@ -257,7 +256,7 @@ export function RegisterPage() {
             {t("register.alreadyHaveAnAccount")}{" "}
             <Link to={`/login${search}`}>{t("nav.signIn")}</Link>
           </p>
-        </div>}
+        </div>
       </section>
     </div>
   );

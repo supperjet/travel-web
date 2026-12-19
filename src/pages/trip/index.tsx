@@ -1,9 +1,13 @@
 import "../../styles/booking.less";
 import "./index.less";
 import { useLanguage } from "../../i18n/LanguageProvider";
+import { X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useNavigate } from "react-router-dom";
+import { ApiError } from "../../api/client";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Link, loginPath } from "../../routing/navigation";
+import { Link, loginPath, verifyEmailPath } from "../../routing/navigation";
 
 import { useAuth } from "../../auth/AuthProvider";
 import { formatMoney, formatHour } from "../../catalog/format";
@@ -37,16 +41,34 @@ function hotelEstimate(item: HotelDraftItem): string {
 export function TripDraftPage() {
   const { t, language } = useLanguage();
   const { items, removeItem, clear, finishCheckout } = useBookingDraft();
-  const { identity } = useAuth();
+  const { identity, refreshIdentity } = useAuth();
+  const navigate = useNavigate();
+  const [verifyOpen, setVerifyOpen] = useState(false);
   const [slot, setSlot] = useState(() => {
-    try { return sessionStorage.getItem("lu.package-slot") ?? ""; } catch { return ""; }
+    try {
+      return sessionStorage.getItem("lu.package-slot") ?? "";
+    } catch {
+      return "";
+    }
   });
   const selectSlot = (key: string) => {
     setSlot(key);
-    try { sessionStorage.setItem("lu.package-slot", key); } catch { /* Keep selection in memory. */ }
+    try {
+      sessionStorage.setItem("lu.package-slot", key);
+    } catch {
+      /* Keep selection in memory. */
+    }
   };
-  const picked = items.find(item => item.key === slot);
-  const amount = picked ? formatMoney(picked.type === "HOTEL" ? hotelEstimate(picked) : picked.estimatedAmount, picked.currency, language) : formatMoney("0", "USD", language);
+  const picked = items.find((item) => item.key === slot);
+  const amount = picked
+    ? formatMoney(
+        picked.type === "HOTEL"
+          ? hotelEstimate(picked)
+          : picked.estimatedAmount,
+        picked.currency,
+        language,
+      )
+    : formatMoney("0", "USD", language);
   const orderInput: CreateOrderInput = {
     items: (picked ? [picked] : []).map((item) =>
       item.type === "HOTEL"
@@ -68,16 +90,50 @@ export function TripDraftPage() {
   const createOrderMutation = useMutation({
     mutationFn: () =>
       createOrder(orderInput, checkoutIdempotencyKey(orderInput.items)),
+    onError: (error) => {
+      if (
+        error instanceof ApiError &&
+        error.code === "EMAIL_VERIFICATION_REQUIRED"
+      ) {
+        setVerifyOpen(true);
+        void refreshIdentity().catch(() => {});
+      }
+    },
     onSuccess: ({ order }) => {
       clearCheckoutAttempt();
       finishCheckout([slot]);
       selectSlot("");
-      window.location.assign(`/orders/${encodeURIComponent(order.id)}`);
+      navigate(`/orders/${encodeURIComponent(order.id)}`);
     },
   });
 
   return (
     <div className="trip-page">
+      <Dialog.Root open={verifyOpen} onOpenChange={setVerifyOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="checkout-verify-overlay" />
+          <Dialog.Content className="checkout-verify-dialog">
+            <Dialog.Close className="checkout-verify-close" aria-label={t("otp.closeDialog")}>
+              <X size={19} strokeWidth={1.5} aria-hidden="true" />
+            </Dialog.Close>
+            <Dialog.Title>{t("otp.checkout")}</Dialog.Title>
+            <Dialog.Description>
+              {t("otp.dialogDescription")}
+            </Dialog.Description>
+            <div className="checkout-verify-actions">
+              <Dialog.Close className="button button-ghost">
+                {t("otp.keepBrowsing")}
+              </Dialog.Close>
+              <Link
+                className="button button-accent"
+                to={verifyEmailPath("/trip")}
+              >
+                {t("otp.verify")}
+              </Link>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
       <header className="trip-head">
         <div>
           <h1>
@@ -92,7 +148,10 @@ export function TripDraftPage() {
             className="button button-ghost button-small"
             type="button"
             disabled={createOrderMutation.isPending}
-            onClick={() => { clear(); selectSlot(""); }}
+            onClick={() => {
+              clear();
+              selectSlot("");
+            }}
           >
             {t("cart.clearCart")}
           </button>
@@ -105,11 +164,7 @@ export function TripDraftPage() {
           <div className="package-types">
             <div>
               <strong>
-                {t(
-                  picked?.type === "HOTEL"
-                    ? "cart.legacy"
-                    : "cart.hostOnly",
-                )}
+                {t(picked?.type === "HOTEL" ? "cart.legacy" : "cart.hostOnly")}
               </strong>
               <small>{t("cart.hostOnlyDetail")}</small>
             </div>
@@ -121,30 +176,58 @@ export function TripDraftPage() {
           <p className="eyebrow">{t("cart.fillSlots")}</p>
           <div className="package-slot">
             <p>{t(picked?.type === "HOTEL" ? "nav.hotel" : "cart.hostSlot")}</p>
-            {picked ? <><strong>{picked.type === "HOTEL" ? picked.hotelName : picked.companionName}</strong>
-              <span>{picked.type === "HOTEL" ? picked.checkIn : picked.date} · {amount}</span>
-              <button type="button" disabled={createOrderMutation.isPending} onClick={() => selectSlot("")}>{t("cart.unfill")}</button></>
-              : <span className="package-empty-slot">{t("cart.emptySlot")}</span>}
+            {picked ? (
+              <>
+                <strong>
+                  {picked.type === "HOTEL"
+                    ? picked.hotelName
+                    : picked.companionName}
+                </strong>
+                <span>
+                  {picked.type === "HOTEL" ? picked.checkIn : picked.date} ·{" "}
+                  {amount}
+                </span>
+                <button
+                  type="button"
+                  disabled={createOrderMutation.isPending}
+                  onClick={() => selectSlot("")}
+                >
+                  {t("cart.unfill")}
+                </button>
+              </>
+            ) : (
+              <span className="package-empty-slot">{t("cart.emptySlot")}</span>
+            )}
           </div>
           <div className="package-slot concierge-slot">
-            <p>{t("nav.concierge")}</p><strong>{t("cart.conciergeName")}</strong><span>{t("cart.freePrice")}</span>
+            <p>{t("nav.concierge")}</p>
+            <strong>{t("cart.conciergeName")}</strong>
+            <span>{t("cart.freePrice")}</span>
           </div>
           <div className="package-checkout">
-            <FormError error={createOrderMutation.error} />
-            {picked && identity && !identity.user.emailVerified ? (
-              <Link className="button button-accent button-block" to="/register?next=/trip">{t("otp.checkout")}</Link>
-            ) : !picked || identity ? (
+            {!(
+              createOrderMutation.error instanceof ApiError &&
+              createOrderMutation.error.code === "EMAIL_VERIFICATION_REQUIRED"
+            ) && <FormError error={createOrderMutation.error} />}
+            {!picked || identity ? (
               <button
                 className="button button-accent button-block"
                 type="button"
                 disabled={!picked || createOrderMutation.isPending}
-                onClick={() => createOrderMutation.mutate()}
+                onClick={() =>
+                  identity?.user.emailVerified
+                    ? createOrderMutation.mutate()
+                    : setVerifyOpen(true)
+                }
               >
                 {t(
                   createOrderMutation.isPending
                     ? "cart.creating"
-                    : identity ? "cart.createOrder" : "cart.signInToContinue",
-                )} · {amount}
+                    : identity
+                      ? "cart.createOrder"
+                      : "cart.signInToContinue",
+                )}{" "}
+                · {amount}
               </button>
             ) : (
               <Link
@@ -161,7 +244,9 @@ export function TripDraftPage() {
           <div className="empty-trip">
             <p className="eyebrow">{t("cart.nothingToFill")}</p>
             <h2 className="title">{t("cart.addFirst")}</h2>
-            <p className="desc">{t("cart.startByAddingALocalHostExperience")}</p>
+            <p className="desc">
+              {t("cart.startByAddingALocalHostExperience")}
+            </p>
             <Link className="button button-accent" to="/companions#hosts">
               {t("companions.meetTheHosts")}
             </Link>
@@ -214,8 +299,20 @@ export function TripDraftPage() {
                       language,
                     )}
                   </strong>
-                  <button className="fill-slot" disabled={createOrderMutation.isPending || slot === item.key} onClick={() => selectSlot(item.key)}>{t(slot === item.key ? "companion.selected" : "cart.fill")}</button>
-                  <button type="button" disabled={createOrderMutation.isPending} onClick={() => removeItem(item.key)}>
+                  <button
+                    className="fill-slot"
+                    disabled={
+                      createOrderMutation.isPending || slot === item.key
+                    }
+                    onClick={() => selectSlot(item.key)}
+                  >
+                    {t(slot === item.key ? "companion.selected" : "cart.fill")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={createOrderMutation.isPending}
+                    onClick={() => removeItem(item.key)}
+                  >
                     {t("cart.remove")}
                   </button>
                 </div>

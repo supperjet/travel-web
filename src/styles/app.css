@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./system.css";
+@import "./select.css";
 
 @theme inline {
   --font-sans: var(--ll-font-body);

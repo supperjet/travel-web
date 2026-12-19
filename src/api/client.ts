@@ -44,6 +44,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       : await response.json().catch(() => undefined) as ApiErrorBody | T | undefined;
 
     if (!response.ok) {
+      if (response.status === 401 && (path.startsWith("/v1/") || path.startsWith("/api/auth/registration/"))) {
+        window.dispatchEvent(new Event("travel:session-expired"));
+      }
       const errorBody = body as ApiErrorBody | undefined;
       throw new ApiError(
         response.status,

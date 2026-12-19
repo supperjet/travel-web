@@ -14,8 +14,8 @@ export const orderStatusMessages = {
   DISPUTED: "status.disputed",
 } satisfies Record<OrderStatus, MessageKey>;
 
-export const serviceStatusMessages: Partial<Record<string, MessageKey>> = {PENDING_CONFIRM:"status.awaitingAcceptance",NOT_STARTED:"status.notStarted",STARTED:"status.onTheWay",IN_PROGRESS:"status.inService",FINISHED:"status.ended",CANCELLED:"status.cancelled"};
-export const refundStatusMessages: Partial<Record<string, MessageKey>> = {PENDING_REVIEW:"status.awaitingReview",REJECTED:"status.rejected",WITHDRAWN:"status.voided",PROCESSING:"status.refunding",SUCCESS:"status.refunded",FAILED:"status.refundToBeRetried"};
+export const serviceStatusMessages: Partial<Record<string, MessageKey>> = {CONFIRMED:"status.confirmed",COMPLETED:"status.completed",REFUNDED:"status.refunded",PENDING_CONFIRM:"orders.pending",NOT_STARTED:"status.notStarted",STARTED:"orders.started",IN_PROGRESS:"orders.inProgress",FINISHED:"status.completed",CANCELLED:"status.cancelled"};
+export const refundStatusMessages: Partial<Record<string, MessageKey>> = {SUCCEEDED:"status.refunded",PENDING_REVIEW:"orders.requested",REJECTED:"status.rejected",WITHDRAWN:"status.voided",PROCESSING:"status.refunding",SUCCESS:"status.refunded",FAILED:"status.refundToBeRetried"};
 export const paymentStatusMessages = {
   PENDING: "status.pending", SUCCESS: "status.success", CLOSED: "status.closed", UNPAID: "status.unpaid",
   PROCESSING: "status.processing", AUTHORIZED: "status.authorized", CAPTURED: "status.captured",
