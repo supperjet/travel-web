@@ -32,7 +32,7 @@ npm run dev
 
 访问 `http://localhost:3000`。Vite 会将 `/api`、`/v1`、`/health` 和 `/ready` 代理到测试 API，浏览器因此可以使用同源 Session Cookie。
 
-默认目标为 `https://travel-api-test.chou-test.workers.dev`。需要切换时复制 `.env.example` 为 `.env.local`，修改 `VITE_API_TARGET`。
+测试和生产配置分别放在 `.env.test` 和 `.env.prod`。本机覆盖请使用对应的 `.env.test.local` 或 `.env.prod.local`。两者均可独立设置 `VITE_API_TARGET` 和 `VITE_CDN_URL`。
 
 ## 可用命令
 
@@ -43,9 +43,13 @@ npm run dev
 - `npm run check`：依次执行类型检查、测试和生产构建。
 - `npm run deploy:test`：检查并部署 `travel-web-test` Cloudflare Worker。
 
-## Cloudflare 测试环境
+- `npm run build:test` 生成测试构建，配合 `npm run preview:test` 预览。
+- `npm run dev:prod` 使用生产代理，`npm run build:prod` 配合 `npm run preview` 预览生产构建。
+- `npm run deploy:prod` 检查并部署 `travel-web-production`。
 
-前端使用 Worker Static Assets 托管 Vite 产物。`/api`、`/v1`、`/health` 和 `/ready` 由前端 Worker 通过 Service Binding 转发到 `travel-api-test`，浏览器始终保持同源请求。Worker 按页面路由表查找对应的 HTML。
+## Cloudflare 环境
+
+前端使用 Worker Static Assets 托管 Vite 产物。`/api`、`/v1`、`/health` 和 `/ready` 由前端 Worker 通过 Service Binding 按 `wrangler.jsonc` 的环境转发到 `travel-api-test` 或 `travel-api-production`，浏览器始终保持同源请求。Worker 按页面路由表查找对应的 HTML。
 
 ## 当前范围
 

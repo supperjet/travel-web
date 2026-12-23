@@ -55,6 +55,9 @@ export interface HotelRoomType {
 }
 
 export interface CompanionSummary {
+  tagline: string;
+  languages: string[];
+  serviceAreas: string[];
   id: string;
   displayName: string;
   slug: string;

@@ -1,3 +1,4 @@
+import { images } from "../../assets";
 import { Link } from "../../routing/navigation";
 import "./index.less";
 import { useLanguage } from "../../i18n/LanguageProvider";
@@ -9,7 +10,7 @@ export function ConciergePage() {
       <section className="relative min-h-[78vh] flex items-center overflow-hidden bg-ink">
         <div className="absolute inset-0">
           <img
-            src="/images/concierge-hero.webp"
+            src={images.concierge.hero}
             alt={t("conciergeDesign.nightArrivalsCurbAtPudongAirportA")}
             className="w-full h-full object-cover"
             style={{ objectPosition: "center 40%" }}

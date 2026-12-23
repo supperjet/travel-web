@@ -20,7 +20,7 @@ describe("Cloudflare web worker", () => {
 
   it("serves application assets for non-API routes", async () => {
     const { env, api, assets } = createEnv();
-    const request = new Request("https://travel-web.test/images/shanghai-hero.webp");
+    const request = new Request("https://travel-web.test/images/web/shanghai-hero.webp");
 
     await handleRequest(request, env);
     expect(assets).toHaveBeenCalledWith(request);

@@ -1,8 +1,8 @@
+import { resourceUrl } from "../../assets";
 import "./index.less";
 import { toast } from "sonner";
 import { BookingCalendar } from "./BookingCalendar";
 import { ProfileSpread } from "./ProfileSpread";
-import { editorialHosts } from "../../catalog/featuredHosts";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -30,19 +30,23 @@ function ReservationBar({ children }: { children: ReactNode }) {
 }
 
 export function CompanionDetailPage() {
-  const { t, language } = useLanguage();
   const params = useParams();
   const [search] = useSearchParams();
   const routeId = params.companionId ?? search.get("id") ?? "";
-  const featured = editorialHosts.find(host => host.slug === routeId);
+  return <HostDetail key={routeId} routeId={routeId} />;
+}
+
+function HostDetail({ routeId }: { routeId: string }) {
+  const { t, language } = useLanguage();
+  const bySlug = Boolean(routeId) && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(routeId);
   const directory = useQuery({
     queryKey: ["companions", { language: "", serviceArea: "" }],
     queryFn: () => listAllCompanions(),
-    enabled: Boolean(featured),
+    enabled: bySlug,
   });
-  const companionId = featured ? directory.data?.data.find(host => host.slug === featured.slug || host.displayName === featured.name)?.id ?? "" : routeId;
+  const companionId = bySlug ? directory.data?.data.find(host => host.slug === routeId)?.id ?? "" : routeId;
   const { addItem } = useBookingDraft();
-  const [serviceId, setServiceId] = useState("");
+  const [selectedServiceId, setServiceId] = useState("");
   const [date, setDate] = useState(isoDateAfter(2));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [added, setAdded] = useState(false);
@@ -58,10 +62,8 @@ export function CompanionDetailPage() {
     enabled: Boolean(companionId),
   });
 
-  useEffect(() => {
-    if (!serviceId && companion.data?.services[0])
-      setServiceId(companion.data.services[0].id);
-  }, [companion.data, serviceId]);
+  const services = companion.data?.services ?? [];
+  const serviceId = services.find(item => item.id === selectedServiceId)?.id ?? services[0]?.id ?? "";
 
   const availability = useQuery({
     queryKey: ["companion", companionId, "availability", serviceId, date],
@@ -96,8 +98,22 @@ export function CompanionDetailPage() {
   }, [added, reserved]);
 
   const rates = useQuery({ queryKey: ["companion-rates"], queryFn: () => apiRequest<Record<keyof typeof bands, number>>("/v1/companion-rates") });
-  const startTime = companion.data?.serviceDay.startsAt.slice(0, 5) ?? "10:00";
-  const endTime = companion.data?.serviceDay.endsAt.slice(0, 5) ?? "02:00";
+  if (bySlug && directory.isError)
+    return <ErrorState error={directory.error} retry={() => void directory.refetch()} />;
+  if ((bySlug && directory.isLoading) || companion.isLoading)
+    return <LoadingState>{t("companion.loadingTheHostProfile")}</LoadingState>;
+  if (!companionId)
+    return <div className="catalog-state"><p>{t("companions.noHostsMatchThisSearch")}</p><Link to="/companions#hosts">{t("companion.allHosts")}</Link></div>;
+  if (companion.isError || !companion.data)
+    return (
+      <ErrorState
+        error={companion.error}
+        retry={() => void companion.refetch()}
+      />
+    );
+
+  const startTime = companion.data.serviceDay.startsAt.slice(0, 5);
+  const endTime = companion.data.serviceDay.endsAt.slice(0, 5);
   const availabilityIntro = (
     <div className="availability-head">
       <h2 className="eyebrow">{t("host.Choose a day")}</h2>
@@ -107,8 +123,11 @@ export function CompanionDetailPage() {
         </span>{t("host.pickerInstructions")}
       </p>
       <div className="rate-legend">
-        {Object.entries(bands).map(([band, [label, hours]]) => {
-          const multiplier = availability.data?.slots.find(slot => slot.rateBand === band)?.rateMultiplierBps
+        {Object.entries(bands).map(([band, label]) => {
+          const slots = availability.data?.slots.filter(slot => slot.rateBand === band) ?? [];
+          const time = (iso: string) => formatHour(iso, availability.data!.timezone, language);
+          const hours = slots.length ? time(slots[0].startsAt) + "–" + time(slots.at(-1)!.endsAt) : "";
+          const multiplier = slots[0]?.rateMultiplierBps
             ?? rates.data?.[band as keyof typeof bands];
           return <span key={band}>
             {t(band === "STANDARD" ? "host.dayRateLabel" : label)} {hours}
@@ -120,30 +139,8 @@ export function CompanionDetailPage() {
       </div>
     </div>
   );
-  const calendar = <BookingCalendar busyDates={availability.data?.busyDates} value={date} min={isoDateAfter(1)} max={isoDateAfter(companion.data?.bookingWindowDays ?? 30)}
+  const calendar = <BookingCalendar busyDates={availability.data?.busyDates} value={date} min={isoDateAfter(1)} max={isoDateAfter(companion.data.bookingWindowDays)}
     onChange={next => { setDate(next); setSelectedIds([]); setAdded(false); setReserved(false); }} />;
-  if (featured && !companion.data) {
-    return <div className="detail-page companion-detail-page">
-      <ProfileSpread name={featured.name} editorial={featured} />
-      <div className="companion-booking-layout"><section className="availability-section">
-      <Ratings ratings={featured.ratings} />{availabilityIntro}{calendar}
-      {directory.isError || companion.isError
-        ? <ErrorState error={directory.error || companion.error} retry={() => void (directory.isError ? directory.refetch() : companion.refetch())} />
-        : directory.isLoading || companion.isLoading ? <LoadingState>{t("companion.checkingAvailability")}</LoadingState>
-        : <div className="catalog-state"><p>{t("companion.unlistedHours")}</p><Link to="/companions#hosts">{t("companion.allHosts")}</Link></div>}
-      </section><HostProfile slug={featured.slug} /></div>
-    </div>;
-  }
-  if (companion.isLoading)
-    return <LoadingState>{t("companion.loadingTheHostProfile")}</LoadingState>;
-  if (companion.isError || !companion.data)
-    return (
-      <ErrorState
-        error={companion.error}
-        retry={() => void companion.refetch()}
-      />
-    );
-
   const service = companion.data.services.find((item) => item.id === serviceId);
   const addSelection = () => {
     if (!service || !availability.data || selectedSlots.length === 0) return;
@@ -177,18 +174,16 @@ export function CompanionDetailPage() {
   };
 
   const profile = companion.data.profile;
-  const editorial = editorialHosts.find(host => host.slug === profile.slug);
-  const portrait = profile.portraitUrl || editorial?.portraitUrl;
+  const portrait = profile.portraitUrl;
   const slotTime = (value: string) => formatHour(value, companion.data.timezone, language);
   return (
     <div className="detail-page companion-detail-page">
-      <ProfileSpread name={companion.data.displayName} profile={profile} editorial={editorial} />
+      <ProfileSpread name={companion.data.displayName} profile={profile} />
       <div className="companion-booking-layout">
       <section className="availability-section">
         <Ratings ratings={profile.ratings} />
-        {availabilityIntro}
-        {calendar}
-          {companion.data.services.length > 1 && <div className="availability-fields">
+        {service ? <>{availabilityIntro}{calendar}</> : <p>{t("companion.unlistedHours")}</p>}
+          {companion.data.services.length > 0 && <div className="availability-fields">
             <label>
               {t("common.service")}
               <select
@@ -237,7 +232,7 @@ export function CompanionDetailPage() {
         {selectedSlots.length > 0 && reserved && (
           <ReservationBar>
             <div ref={thumb} className="reservation-thumb" aria-hidden="true">
-              {portrait ? <img src={portrait} alt="" /> : companion.data.displayName.slice(0, 1)}
+              {portrait ? <img src={resourceUrl(portrait)} alt="" /> : companion.data.displayName.slice(0, 1)}
             </div>
             <div className="reservation-info">
               <span className="reservation-name">{companion.data.displayName}</span>
@@ -258,7 +253,7 @@ export function CompanionDetailPage() {
         )}
         <Link className="host-return" to="/companions#hosts">{t("host.backAll")} →</Link>
       </section>
-      <HostProfile profile={profile} slug={profile.slug} />
+      <HostProfile profile={profile} />
       </div>
     </div>
   );

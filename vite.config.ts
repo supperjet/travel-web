@@ -1,3 +1,4 @@
+import { cp } from "node:fs/promises";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
@@ -15,9 +16,10 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;");
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "VITE_");
-  const target =
-    env.VITE_API_TARGET || "https://travel-api-test.chou-test.workers.dev";
+  const env = loadEnv(mode, project("./"), "VITE_");
+  const useCdn = Boolean(env.VITE_CDN_URL?.trim().replace(/\/+$/, ""));
+  const target = env.VITE_API_TARGET?.trim();
+  if (!target) throw new Error(`Missing VITE_API_TARGET for mode "${mode}". Use npm run dev, build or preview.`);
   const proxyOptions = {
     target,
     changeOrigin: true,
@@ -28,6 +30,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     root: project("./src/templates"),
+    envDir: project("./"),
     publicDir: project("./public"),
     appType: "spa",
     resolve: { alias: [{ find: /^\/main\.tsx$/, replacement: project("./src/main.tsx") }] },
@@ -37,10 +40,21 @@ export default defineConfig(({ mode }) => {
         const { title, description } = localizedMetadata(defaultLanguage, "home");
         return html.replace("%PAGE_TITLE%", escapeHtml(title)).replace("%PAGE_DESCRIPTION%", escapeHtml(description));
       },
+    }, {
+      name: "travel-public-assets",
+      apply: "build",
+      async writeBundle(options) {
+        if (!useCdn || !options.dir) return;
+        await cp(project("./public"), options.dir, {
+          recursive: true,
+          filter: source => source !== project("./public/images"),
+        });
+      },
     }, react(), tailwindcss()],
     build: {
       outDir: project("./dist"),
       emptyOutDir: true,
+      copyPublicDir: !useCdn,
     },
     server: {
       port: 3000,

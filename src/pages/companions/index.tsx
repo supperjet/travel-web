@@ -1,3 +1,4 @@
+import { resourceUrl } from "../../assets";
 import "./index.less";
 import { HostIntroduction } from "./HostIntroduction";
 import { useLanguage } from "../../i18n/LanguageProvider";
@@ -7,7 +8,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { Link } from "../../routing/navigation";
 
-import { editorialHosts } from "../../catalog/featuredHosts";
+
 import { listAllCompanions } from "../../catalog/api";
 import { EmptyState, ErrorState, LoadingState } from "../../components/AsyncState";
 
@@ -39,20 +40,20 @@ export function CompanionListPage() {
     queryFn: () => listAllCompanions({ language: language || undefined, serviceArea: serviceArea || undefined }),
   });
 
-  const live = companions.data?.data ?? [];
-  const directory = live.map(host => {
-    const editorial = editorialHosts.find(item => item.slug === host.slug || item.name === host.displayName);
-    return { ...host, portraitUrl: editorial?.portraitUrl || host.portraitUrl };
+  const catalog = useQuery({
+    queryKey: ["companions", { language: "", serviceArea: "" }],
+    queryFn: () => listAllCompanions(),
+    enabled: Boolean(language || serviceArea),
   });
-  if (!language && !serviceArea) {
-    for (const host of editorialHosts) {
-      if (!directory.some(item => item.slug === host.slug || item.displayName === host.name)) {
-        directory.push({ ...host, displayName: host.name, id: host.slug });
-      }
-    }
-    const rank = (name: string) => editorialHosts.findIndex(host => host.name === name);
-    directory.sort((a, b) => (rank(a.displayName) + 1 || Infinity) - (rank(b.displayName) + 1 || Infinity));
+  const directory = companions.data?.data ?? [];
+  const all = catalog.data?.data ?? [];
+  function options(field: "languages" | "serviceAreas"): [string, string][] {
+    const values = new Set(all.flatMap(host => host[field] ?? []));
+    return [...values].sort().map(value => [value, value]);
   }
+  const languages = options("languages");
+  const areas = options("serviceAreas");
+  const area = serviceArea || (areas.length === 1 ? areas[0][0] : "");
 
   const handleFilter = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -67,24 +68,24 @@ export function CompanionListPage() {
 
   return (
     <div className="catalog-page">
-      <HostIntroduction />
+      <HostIntroduction area={area} />
       <section id="hosts" className="catalog-content">
         <form className="catalog-filter" onSubmit={handleFilter}>
-          <FilterChoice key={`language-${language}`} name="language" initial={language} label={t("nav.language")} all={t("filter.allLanguage")}
-            options={[[ "Mandarin", t("filter.mandarin") ], [ "English", t("filter.english") ]]} />
-          <FilterChoice key={`area-${serviceArea}`} name="serviceArea" initial={serviceArea} label={t("companion.serviceArea")} all={t("filter.allArea")}
-            options={[[ "Shanghai", t("homeDesign.shanghai") ]]} />
+          <FilterChoice key={`language-${language}-${languages.length}`} name="language" initial={language} label={t("nav.language")} all={t("filter.allLanguage")}
+            options={languages} />
+          <FilterChoice key={`area-${serviceArea}-${areas.length}`} name="serviceArea" initial={serviceArea} label={t("companion.serviceArea")} all={t("filter.allArea")}
+            options={areas} />
           <button className="button button-accent" type="submit">{t("companions.searchHosts")}</button>
         </form>
 
-        <div className="result-heading"><div><p className="eyebrow">{t("home.localHosts")}</p><h2>{t("homeDesign.shanghai").toLocaleUpperCase()}</h2></div><span>{t("companions.hostCount", { count: directory.length })}</span></div>
+        <div className="result-heading"><div><p className="eyebrow">{t("home.localHosts")}</p><h2>{(area || t("filter.allArea")).toLocaleUpperCase()}</h2></div><span>{t("companions.hostCount", { count: directory.length })}</span></div>
         {companions.isLoading && !directory.length && <LoadingState>{t("companions.findingLocalHosts")}</LoadingState>}
         {companions.isError && <ErrorState error={companions.error} retry={() => void companions.refetch()} />}
         {companions.data && directory.length === 0 && <EmptyState action={(language || serviceArea) && <Link className="text-link" to="/companions">{t("companions.clearFilters")}</Link>}>{t("companions.noHostsMatchThisSearch")}</EmptyState>}
         <div className="companion-grid">
           {directory.map((companion) => (
             <Link className="companion-tile" to={`/companions/${encodeURIComponent(companion.id)}`} key={companion.id}>
-              {companion.portraitUrl ? <img src={companion.portraitUrl} alt={companion.displayName} loading="lazy" decoding="async" /> : <span className="host-monogram" aria-hidden="true">{companion.displayName.split(" ").map(word => word[0]).join("")}</span>}
+              {companion.portraitUrl ? <img src={resourceUrl(companion.portraitUrl)} alt={companion.displayName} loading="lazy" decoding="async" /> : <span className="host-monogram" aria-hidden="true">{companion.displayName.split(" ").map(word => word[0]).join("")}</span>}
               <div className="companion-overlay"><p className="card-label">{t("nav.host")}</p><h3>{companion.displayName}</h3><div><span>{t("companions.sightsScore", { score: companion.ratings.sights })}</span><span>{t("companions.foodScore", { score: companion.ratings.food })}</span><span>{t("companions.nightlifeScore", { score: companion.ratings.nightlife })}</span></div></div>
             </Link>
           ))}

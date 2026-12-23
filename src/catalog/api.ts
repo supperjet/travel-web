@@ -17,7 +17,7 @@ function queryString(values: Record<string, string | number | undefined>) {
 }
 
 export function listHotels(filters: { city?: string; countryCode?: string; page?: number } = {}) {
-  return apiRequest<{ data: HotelSummary[]; pagination: Pagination }>(`/v1/hotels${queryString({ ...filters, limit: 20 })}`);
+  return apiRequest<{ data: HotelSummary[]; pagination: Pagination }>(`/v1/hotels${queryString({ limit: 20, ...filters })}`);
 }
 
 export function getHotel(hotelId: string) {
@@ -28,8 +28,8 @@ export function listHotelRoomTypes(hotelId: string) {
   return apiRequest<{ data: HotelRoomType[] }>(`/v1/hotels/${hotelId}/room-types`);
 }
 
-export function listCompanions(filters: { language?: string; serviceArea?: string; page?: number } = {}) {
-  return apiRequest<{ data: CompanionSummary[]; pagination: Pagination }>(`/v1/companions${queryString({ ...filters, limit: 20 })}`);
+export function listCompanions(filters: { language?: string; serviceArea?: string; limit?: number; page?: number } = {}) {
+  return apiRequest<{ data: CompanionSummary[]; pagination: Pagination }>(`/v1/companions${queryString({ limit: 20, ...filters })}`);
 }
 
 export function getCompanion(companionId: string) {

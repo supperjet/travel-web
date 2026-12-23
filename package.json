@@ -4,15 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 3000",
-    "build": "npm run typecheck && vite build",
-    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "upload:images": "node scripts/upload-images.mjs",
+    "dev": "vite --mode test --host 0.0.0.0 --port 3000",
+    "dev:prod": "vite --mode prod --host 0.0.0.0 --port 3000",
+    "build": "npm run build:prod",
+    "build:test": "npm run typecheck && vite build --mode test",
+    "build:prod": "npm run typecheck && vite build --mode prod",
+    "preview:test": "vite preview --mode test --host 0.0.0.0 --port 3000",
+    "preview": "vite preview --mode prod --host 0.0.0.0 --port 3000",
     "typecheck": "tsc --noEmit --pretty false -p tsconfig.app.json && tsc --noEmit --pretty false -p tsconfig.node.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run test && npm run build",
+    "check": "npm run test && npm run build",
     "deploy": "npm run deploy:test",
-    "deploy:test": "npm run check && wrangler deploy --env test"
+    "deploy:test": "npm run test && npm run build:test && wrangler deploy --env test",
+    "deploy:prod": "npm run check && wrangler deploy --env production"
   },
   "dependencies": {
     "@fontsource-variable/jost": "^5.3.1",

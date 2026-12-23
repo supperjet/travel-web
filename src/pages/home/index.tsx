@@ -1,3 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+import { EmptyState, ErrorState, LoadingState } from "../../components/AsyncState";
+import { listCompanions } from "../../catalog/api";
+import { resourceUrl, hotelImages, images } from "../../assets";
 import { Link } from "../../routing/navigation";
 import "./index.less";
 import { useLanguage } from "../../i18n/LanguageProvider";
@@ -8,6 +12,11 @@ import { useEntrance } from "../../motion/useEntrance";
 export function HomePage() {
   const { t } = useLanguage();
   const { identity } = useAuth();
+  const hosts = useQuery({
+    queryKey: ["companions", "home"],
+    queryFn: () => listCompanions({ limit: 4 }),
+    staleTime: 60000,
+  });
   const root = useRef<HTMLDivElement>(null);
   useEntrance(root, "[data-enter]");
   useEffect(() => {
@@ -46,7 +55,7 @@ export function HomePage() {
         <div className="absolute inset-0">
           <img
             id="heroImg"
-            src="/images/shanghai-banner-2.webp"
+            src={images.home.hero}
             alt={t("homeDesign.shanghaiPudongSkylineAtNight")}
             className="w-full h-full object-cover"
           />
@@ -101,7 +110,7 @@ export function HomePage() {
                 }}
               >
                 <img
-                  src="/images/seal-shanghai.webp"
+                  src={images.home.sealShanghai}
                   alt={t("shanghaiImages.seal")}
                   style={{
                     position: "absolute",
@@ -195,7 +204,7 @@ export function HomePage() {
           <div className="lg:col-span-5 order-2 lg:order-1">
             <div className="relative aspect-[4/5] overflow-hidden">
               <img
-                src="/images/bund-night.webp"
+                src={images.home.bundNight}
                 alt={t("homeDesign.theBundAtNight")}
                 className="w-full h-full object-cover"
               />
@@ -387,128 +396,34 @@ export function HomePage() {
               </Link>
             </div>
           </div>
+          {hosts.isLoading && <LoadingState>{t("companions.findingLocalHosts")}</LoadingState>}
+          {hosts.isError && <ErrorState error={hosts.error} retry={() => void hosts.refetch()} />}
+          {hosts.data?.data.length === 0 && <EmptyState>{t("companions.noHostsMatchThisSearch")}</EmptyState>}
           <div className="md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-7 md:gap-y-14 -mx-6 md:mx-0">
             <div className="md:contents flex gap-5 overflow-x-auto no-scrollbar px-6 md:px-0 snap-x snap-mandatory">
-              <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <Link
-                  to="/companions/mei-lin"
-                  className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
-                >
-                  <img
-                    src="/images/host-01.webp"
-                    alt={t("homeDesign.meiLin")}
-                    className="w-full h-full object-cover"
-                  />
-                </Link>
-                <div className="pt-6">
-                  <h3 className="index-host-name">{t("homeDesign.meiLin")}</h3>
-                  <p className="host-scores mt-3 mb-3">
-                    <span>{t("homeDesign.sights92")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.food81")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.nightlife69")}</span>
-                  </p>
-                  <p className="text-ink/75 text-[14px] leading-relaxed">
-                    {" "}
-                    {t("homeDesign.bornAndRaisedInShanghaiQuietLanes")}{" "}
-                  </p>
-                  <Link to="/companions/mei-lin" className="mt-5 link-arrow">
-                    {t("homeDesign.viewProfile")}{" "}
-                    <span className="a">{"→"}</span>
-                  </Link>
-                </div>
-              </article>
-              <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <Link
-                  to="/companions/xiao-yu"
-                  className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
-                >
-                  <img
-                    src="/images/host-02.webp"
-                    alt={t("homeDesign.xiaoYu")}
-                    className="w-full h-full object-cover"
-                  />
-                </Link>
-                <div className="pt-6">
-                  <h3 className="index-host-name">{t("homeDesign.xiaoYu")}</h3>
-                  <p className="host-scores mt-3 mb-3">
-                    <span>{t("homeDesign.sights85")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.food76")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.nightlife72")}</span>
-                  </p>
-                  <p className="text-ink/75 text-[14px] leading-relaxed">
-                    {" "}
-                    {t("homeDesign.goldenHourWalksAlongTheBundHidden")}{" "}
-                  </p>
-                  <Link to="/companions/xiao-yu" className="mt-5 link-arrow">
-                    {t("homeDesign.viewProfile")}{" "}
-                    <span className="a">{"→"}</span>
-                  </Link>
-                </div>
-              </article>
-              <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <Link
-                  to="/companions/an-qi"
-                  className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
-                >
-                  <img
-                    src="/images/host-03.webp"
-                    alt={t("homeDesign.anQi")}
-                    className="w-full h-full object-cover"
-                  />
-                </Link>
-                <div className="pt-6">
-                  <h3 className="index-host-name">{t("homeDesign.anQi")}</h3>
-                  <p className="host-scores mt-3 mb-3">
-                    <span>{t("homeDesign.sights85")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.food85")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.nightlife73")}</span>
-                  </p>
-                  <p className="text-ink/75 text-[14px] leading-relaxed">
-                    {" "}
-                    {t("homeDesign.galleryHoppingAtM50WhileThePaint")}{" "}
-                  </p>
-                  <Link to="/companions/an-qi" className="mt-5 link-arrow">
-                    {t("homeDesign.viewProfile")}{" "}
-                    <span className="a">{"→"}</span>
-                  </Link>
-                </div>
-              </article>
-              <article className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
-                <Link
-                  to="/companions/lin-na"
-                  className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft"
-                >
-                  <img
-                    src="/images/host-04.webp"
-                    alt={t("homeDesign.linNa")}
-                    className="w-full h-full object-cover"
-                  />
-                </Link>
-                <div className="pt-6">
-                  <h3 className="index-host-name">{t("homeDesign.linNa")}</h3>
-                  <p className="host-scores mt-3 mb-3">
-                    <span>{t("homeDesign.sights81")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.food80")}</span>
-                    <span className="sep">{"|"}</span>
-                    <span>{t("homeDesign.nightlife88")}</span>
-                  </p>
-                  <p className="text-ink/75 text-[14px] leading-relaxed">
-                    {" "}
-                    {t("homeDesign.treatsTheCityLikeATreasureMap")}{" "}
-                  </p>
-                  <Link to="/companions/lin-na" className="mt-5 link-arrow">
-                    {t("homeDesign.viewProfile")}{" "}
-                    <span className="a">{"→"}</span>
-                  </Link>
-                </div>
-              </article>
+              {hosts.data?.data.slice(0, 4).map(host => {
+                const path = "/companions/" + encodeURIComponent(host.id);
+                return (
+                  <article key={host.id} className="group flex-shrink-0 w-[78vw] sm:w-[60vw] md:w-auto md:flex-shrink snap-start">
+                    <Link to={path} className="block img-zoom aspect-[2/3] overflow-hidden bg-ink-soft">
+                      {host.portraitUrl ? <img src={resourceUrl(host.portraitUrl)} alt={host.displayName} className="w-full h-full object-cover" />
+                        : <span className="host-monogram">{host.displayName.slice(0, 1)}</span>}
+                    </Link>
+                    <div className="pt-6">
+                      <h3 className="index-host-name">{host.displayName}</h3>
+                      <p className="host-scores mt-3 mb-3">
+                        <span>{t("companions.sightsScore", { score: host.ratings.sights })}</span>
+                        <span className="sep">|</span>
+                        <span>{t("companions.foodScore", { score: host.ratings.food })}</span>
+                        <span className="sep">|</span>
+                        <span>{t("companions.nightlifeScore", { score: host.ratings.nightlife })}</span>
+                      </p>
+                      {host.tagline && <p className="text-ink/75 text-[14px] leading-relaxed">{host.tagline}</p>}
+                      <Link to={path} className="mt-5 link-arrow">{t("homeDesign.viewProfile")} <span className="a">→</span></Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -550,17 +465,17 @@ export function HomePage() {
                 >
                   <div className="hotel-img-collage">
                     <img
-                      src="https://dimg04.c-ctrip.com/images//1mc4c12000cdecosp4DBD_R_1080_808_Q90.jpg"
+                      src={hotelImages.bundViewReserve[0]}
                       alt={t("homeDesign.bundViewReserve")}
                       className="collage-main tone-warm"
                     />
                     <img
-                      src="https://dimg04.c-ctrip.com/images/02Y5v12000al9270i02CB_R_1080_808_Q90.jpg"
+                      src={hotelImages.bundViewReserve[1]}
                       alt={t("homeDesign.bundViewReserve")}
                       className="collage-sub tone-warm"
                     />
                     <img
-                      src="https://dimg04.c-ctrip.com/images/02Y2n12000al91njz585E_R_1080_808_Q90.jpg"
+                      src={hotelImages.bundViewReserve[2]}
                       alt={t("homeDesign.bundViewReserve")}
                       className="collage-sub tone-warm"
                     />
@@ -626,17 +541,17 @@ export function HomePage() {
                 >
                   <div className="hotel-img-collage">
                     <img
-                      src="https://dimg04.c-ctrip.com/images//200o16000000zzx1p79D1_R_1080_808_Q90.jpg"
+                      src={hotelImages.laneHouse7[0]}
                       alt={t("homeDesign.laneHouse7")}
                       className="collage-main tone-warm"
                     />
                     <img
-                      src="https://dimg04.c-ctrip.com/images/02Y0v12000alcbi677475_R_1080_808_Q90.jpg"
+                      src={hotelImages.laneHouse7[1]}
                       alt={t("homeDesign.laneHouse7")}
                       className="collage-sub tone-warm"
                     />
                     <img
-                      src="https://dimg04.c-ctrip.com/images/02Y3r12000drs1nzk1B39_R_1080_808_Q90.jpg"
+                      src={hotelImages.laneHouse7[2]}
                       alt={t("homeDesign.laneHouse7")}
                       className="collage-sub tone-warm"
                     />
@@ -701,17 +616,17 @@ export function HomePage() {
                 >
                   <div className="hotel-img-collage">
                     <img
-                      src="https://dimg04.c-ctrip.com/images//0204u120008ycpmg69D2B_R_1080_808_Q90.jpg"
+                      src={hotelImages.theHeritageMansion[0]}
                       alt={t("homeDesign.theHeritageMansion")}
                       className="collage-main tone-warm"
                     />
                     <img
-                      src="https://dimg04.c-ctrip.com/images/02Y3i12000amacv7j687C_R_1080_808_Q90.jpg"
+                      src={hotelImages.theHeritageMansion[1]}
                       alt={t("homeDesign.theHeritageMansion")}
                       className="collage-sub tone-warm"
                     />
                     <img
-                      src="https://dimg04.c-ctrip.com/images/02Y1j12000alvrx80F108_R_1080_808_Q90.jpg"
+                      src={hotelImages.theHeritageMansion[2]}
                       alt={t("homeDesign.theHeritageMansion")}
                       className="collage-sub tone-warm"
                     />
@@ -984,7 +899,7 @@ export function HomePage() {
             title={t("shanghaiImages.shikumen")}
           >
             <img
-              src="/images/shanghai-shikumen.webp"
+              src={images.home.shikumen}
               alt={t("shanghaiImages.shikumen")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -995,7 +910,7 @@ export function HomePage() {
             title={t("shanghaiImages.bundArchitecture")}
           >
             <img
-              src="/images/shanghai-bund-buildings.webp"
+              src={images.home.bundBuildings}
               alt={t("shanghaiImages.bundArchitecture")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1006,7 +921,7 @@ export function HomePage() {
             title={t("shanghaiImages.suzhouCreek")}
           >
             <img
-              src="/images/shanghai-suzhou-creek.webp"
+              src={images.home.suzhouCreek}
               alt={t("shanghaiImages.suzhouCreek")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1017,7 +932,7 @@ export function HomePage() {
             title={t("shanghaiImages.wukangMansion")}
           >
             <img
-              src="/images/shanghai-wukang-building.webp"
+              src={images.home.wukangBuilding}
               alt={t("shanghaiImages.wukangMansion")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1028,7 +943,7 @@ export function HomePage() {
             title={t("shanghaiImages.yuGarden")}
           >
             <img
-              src="/images/shanghai-yuyuan.webp"
+              src={images.home.yuyuan}
               alt={t("shanghaiImages.yuGarden")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1039,7 +954,7 @@ export function HomePage() {
             title={t("shanghaiImages.lanternFestival")}
           >
             <img
-              src="/images/shanghai-yuyuan-lantern.webp"
+              src={images.home.yuyuanLantern}
               alt={t("shanghaiImages.lanternFestival")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1050,7 +965,7 @@ export function HomePage() {
             title={t("shanghaiImages.waterTown")}
           >
             <img
-              src="/images/shanghai-watertown.webp"
+              src={images.home.watertown}
               alt={t("shanghaiImages.waterTown")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1061,7 +976,7 @@ export function HomePage() {
             title={t("shanghaiImages.soupDumplings")}
           >
             <img
-              src="/images/shanghai-xiaolongbao.webp"
+              src={images.home.xiaolongbao}
               alt={t("shanghaiImages.soupDumplings")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1072,7 +987,7 @@ export function HomePage() {
             title={t("shanghaiImages.pipa")}
           >
             <img
-              src="/images/shanghai-pipa.webp"
+              src={images.home.pipa}
               alt={t("shanghaiImages.pipa")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1083,7 +998,7 @@ export function HomePage() {
             title={t("shanghaiImages.storytelling")}
           >
             <img
-              src="/images/shanghai-luogushu.webp"
+              src={images.home.luogushu}
               alt={t("shanghaiImages.storytelling")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1094,7 +1009,7 @@ export function HomePage() {
             title={t("shanghaiImages.embroidery")}
           >
             <img
-              src="/images/shanghai-rongxiu.webp"
+              src={images.home.rongxiu}
               alt={t("shanghaiImages.embroidery")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1105,7 +1020,7 @@ export function HomePage() {
             title={t("shanghaiImages.qipao")}
           >
             <img
-              src="/images/shanghai-qipao.webp"
+              src={images.home.qipao}
               alt={t("shanghaiImages.qipao")}
               loading="lazy"
               className="w-full aspect-square object-cover"
@@ -1119,7 +1034,7 @@ export function HomePage() {
       >
         <div className="absolute inset-0 opacity-30">
           <img
-            src="/images/shanghai-banner-2.webp"
+            src={images.home.hero}
             alt=""
             className="w-full h-full object-cover"
           />

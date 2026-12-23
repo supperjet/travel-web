@@ -4,9 +4,9 @@ import { useLanguage } from "../../i18n/LanguageProvider";
 
 const minimumHours = 4;
 export const bands = {
-  STANDARD: ["companion.standard", "10:00–18:00"],
-  EVENING: ["companion.evening", "18:00–21:00"],
-  LATE_NIGHT: ["companion.lateNight", "21:00–02:00"],
+  STANDARD: "companion.standard",
+  EVENING: "companion.evening",
+  LATE_NIGHT: "companion.lateNight",
 } as const;
 type Slot = CompanionAvailability["slots"][number];
 
@@ -52,7 +52,7 @@ export function HourPicker({ availability, day, selected, onSelect }: {
     {!options.length && <p>{t("host.No four consecutive hours available.")}</p>}
     <p>{t("host.End time")}: <strong>{selected.length ? time(selected.at(-1)!.endsAt) + (time(selected.at(-1)!.endsAt) < day.startsAt.slice(0,5) ? " · " + t("host.nextDay") : "") : "—"}</strong></p>
     <section><h3 className="eyebrow">{t("host.Fee breakdown")}</h3>
-      {Object.entries(bands).map(([band,[label]]) => {
+      {Object.entries(bands).map(([band,label]) => {
         const hours = selected.filter(slot => slot.rateBand === band);
         return hours.length > 0 && <div key={band}><span>{time(hours[0].startsAt)}–{time(hours.at(-1)!.endsAt)}</span><span>{t(label)} · {(hours[0].rateMultiplierBps / 10000).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 4 })}×</span><span>{t("orders.hours",{count:hours.length})} × {formatMoney(hours[0].hourlyPriceAmount,currency,language)}</span><strong>{formatMoney(hours.reduce((v,h)=>v+BigInt(h.hourlyPriceAmount),0n).toString(),currency,language)}</strong></div>;
       })}

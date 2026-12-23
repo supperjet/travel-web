@@ -13,6 +13,14 @@
     "run_worker_first": true
   },
   "env": {
+    "production": {
+      "services": [
+        {
+          "binding": "API",
+          "service": "travel-api-production"
+        }
+      ]
+    },
     "test": {
       "services": [
         {
